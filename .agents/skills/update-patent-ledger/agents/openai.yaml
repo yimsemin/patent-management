@@ -1,0 +1,4 @@
+interface:
+  display_name: "특허관리대장 최신화"
+  short_description: "특허로 조회를 조정해 새 특허관리대장 버전을 만듭니다"
+  default_prompt: "Use $update-patent-ledger to update the company patent ledger from official source data."

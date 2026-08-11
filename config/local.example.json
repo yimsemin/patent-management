@@ -1,0 +1,24 @@
+{
+  "configured": false,
+  "organization": {
+    "name": "주식회사 예시",
+    "owner_match_terms": [
+      "예시"
+    ]
+  },
+  "paths": {
+    "deployment_root": "%USERPROFILE%/PatentOps/지식재산권",
+    "evidence_root": "local/evidence",
+    "reference_root": "local/reference"
+  },
+  "patentgo": {
+    "customer_number_segments": null
+  },
+  "defaults": {
+    "country": "KR",
+    "timezone": "Asia/Seoul"
+  },
+  "public_release": {
+    "forbidden_terms": []
+  }
+}

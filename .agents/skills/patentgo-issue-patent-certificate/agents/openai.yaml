@@ -1,0 +1,4 @@
+interface:
+  display_name: "특허로 온라인 특허증 발급"
+  short_description: "특허로 온라인 특허증을 신청하고 수신 PDF를 검증합니다"
+  default_prompt: "Use $patentgo-issue-patent-certificate to issue and verify the requested online patent certificates."

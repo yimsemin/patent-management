@@ -1,0 +1,51 @@
+# Company-specific configuration and evidence
+/local/
+/.task-tmp/
+/원본조회자료/
+/참고자료/
+
+# Final patent artifacts and office files
+*.pdf
+*.zip
+*.xlsx
+*.xls
+*.docx
+*.pptx
+*.hwp
+*.hwpx
+
+# Certificates, keys, credentials, and environment files
+*.pfx
+*.p12
+*.pem
+*.key
+*.cer
+*.crt
+*.der
+*.jks
+*.kdbx
+.env
+.env.*
+secrets.*
+credentials.*
+
+# Downloads and temporary files
+*.download
+*.crdownload
+*.tmp
+*.temp
+~$*
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

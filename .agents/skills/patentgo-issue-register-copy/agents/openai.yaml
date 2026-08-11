@@ -1,0 +1,4 @@
+interface:
+  display_name: "특허로 등록원부 발급"
+  short_description: "특허로 등록원부를 신청하고 수령 ZIP과 PDF를 검증합니다"
+  default_prompt: "Use $patentgo-issue-register-copy to issue and verify the requested register copies."
