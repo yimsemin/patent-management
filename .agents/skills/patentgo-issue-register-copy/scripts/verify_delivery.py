@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify a PatentGo register-copy delivery ZIP without modifying it."""
+"""Verify a PatentGo register-copy delivery (ZIP, or a single PDF for one registration) without modifying it."""
 
 from __future__ import annotations
 
@@ -87,6 +87,35 @@ def verify_archive(archive: Path, requested_values: list[str]) -> dict[str, obje
     return result
 
 
+def verify_single_pdf(pdf: Path, requested_values: list[str]) -> dict[str, object]:
+    """Single register copies arrive as one PDF instead of a ZIP."""
+    if len(requested_values) != 1:
+        raise ValueError("A single PDF delivery matches exactly one --registration-number.")
+    canonical, _ = normalize_registration_number(requested_values[0])
+    serial = canonical.split("-")[1]
+    raw = pdf.read_bytes()
+    try:
+        from pypdf import PdfReader
+        text = " ".join((page.extract_text() or "") for page in PdfReader(str(pdf)).pages)
+    except Exception as error:
+        text = "__read_error__:" + str(error)
+    compact = "".join(text.split())
+    checks = {
+        "pdf_header": raw.startswith(b"%PDF-"),
+        "register_title": "등록원부" in compact,
+        "registration_number": serial in compact,
+    }
+    return {
+        "archive": pdf.name,
+        "archive_size_bytes": len(raw),
+        "sha256": sha256_file(pdf),
+        "requested_registration_numbers": [canonical],
+        "mode": "single_pdf",
+        "checks": checks,
+        "success": all(checks.values()),
+    }
+
+
 def write_record(path: Path, result: dict[str, object]) -> None:
     if path.exists():
         raise FileExistsError(f"Refusing to overwrite existing record: {path}")
@@ -99,7 +128,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Verify a PatentGo delivery ZIP and match PDF names to registration numbers."
     )
-    parser.add_argument("--archive", required=True, type=Path, help="Path to the delivery ZIP")
+    parser.add_argument("--archive", required=True, type=Path, help="Path to the delivery ZIP, or a single PDF for one registration")
     parser.add_argument("--registration-number", required=True, action="append",
                         dest="registration_numbers", help="Expected registration number; repeat for each patent")
     parser.add_argument("--record", type=Path, help="Optional path for a new JSON verification record")
@@ -112,7 +141,10 @@ def main() -> int:
         print(f"Archive not found: {args.archive}", file=sys.stderr)
         return 2
     try:
-        result = verify_archive(args.archive, args.registration_numbers)
+        if args.archive.suffix.lower() == ".pdf":
+            result = verify_single_pdf(args.archive, args.registration_numbers)
+        else:
+            result = verify_archive(args.archive, args.registration_numbers)
         if args.record:
             write_record(args.record, result)
     except (ValueError, FileExistsError, FileNotFoundError, zipfile.BadZipFile, OSError) as error:

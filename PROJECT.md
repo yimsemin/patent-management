@@ -2,21 +2,26 @@
 
 ## 목적
 
-Codex가 대한민국 특허로와 KIPRIS를 사용해 조직의 국내 특허 현황과 공식 문서를 반복적으로 정리하도록 돕는다. 회사별 정보와 실제 증빙은 로컬 영역에 두고, 공개 저장소에는 재사용 가능한 스킬과 검증 로직만 둔다.
+에이전트(Claude Code, Codex)가 대한민국 특허로와 KIPRIS를 사용해 조직의 국내 특허 현황과 공식 문서를 반복적으로 정리하도록 돕는다. 회사별 정보와 실제 증빙은 로컬 영역에 두고, 공개 저장소에는 재사용 가능한 스킬과 검증 로직만 둔다.
 
 ## 구조
 
 ```text
 .
-├─ .agents/skills/                 Codex가 자동 발견하는 업무별 스킬
+├─ .agents/skills/                 에이전트 공용 업무별 스킬 정본(Codex는 직접, Claude Code는 .claude/skills 복사본으로 발견)
 ├─ .github/workflows/              공개 저장소 안전 검사
 ├─ config/local.example.json       회사별 설정 예시
-├─ docs/                           공개 가능한 특허 기초지식
+├─ docs/                           공개 가능한 특허 기초지식, 특허로 화면 참조, IP 관리 범위
 ├─ scripts/project_check.py        로컬 설정·공개 후보 검사
+├─ scripts/compare_ledger.py       특허로 조회 결과와 로컬 스냅샷 대조
+├─ scripts/sync_claude_skills.py   .agents/skills를 .claude/skills로 복사(Git 제외)
+├─ scripts/document_catalog.py     배포 문서 증분 색인·중복·빠른 검색
+├─ scripts/kipris_plus.py          KIPRIS Plus Open API 호출기(예산·캐시, 개발 중: docs/KIPRIS_Plus_개발_인계.md)
 ├─ local/                          회사 설정·증빙·사내 참고자료, Git 제외
 ├─ LICENSE                         MIT 라이선스
 ├─ AGENTS.md                       공통 보안·보관·실행 규칙
 ├─ PROJECT.md                      설계와 작업 라우터
+├─ CLAUDE.md                       Claude Code 진입점(AGENTS.md를 가져옴)
 └─ README.md                       비개발자용 사용 안내
 ```
 
@@ -24,11 +29,18 @@ Codex가 대한민국 특허로와 KIPRIS를 사용해 조직의 국내 특허 �
 
 | 요청 | 스킬 | 기본 방법 |
 |---|---|---|
+| 로컬 문서·대장 구조 정리 | `organize-patent-repository` | 설정·스냅샷·카탈로그와 파일시스템만 사용 |
 | 전체 현황·대장 최신화 | `update-patent-ledger` | 로그인된 특허로 관련인 조회 |
+| 연차·갱신·심사청구 등 마감 점검 | `check-patent-deadlines` | 특허로 나의 할일 읽기 전용, 대장과 대조 |
 | 등록·공개 특허본문 | `download-kipris-publications` | KIPRIS 공고전문·공개전문 |
 | 등록원부 | `patentgo-issue-register-copy` | 특허로 교부신청·증명서수신함 |
-| 특허증 | `patentgo-issue-patent-certificate` | 특허로 온라인등록증 발급 |
+| 특허증·상표등록증 | `patentgo-issue-patent-certificate` | 특허로 전자등록증 신청·수신함 다운로드(공인인증서 필요) |
+| 미등록 국내·PCT 출원증 | `patentgo-issue-application-certificate` | 특허로 출원사실증명 발급 |
 | 미공개 출원원본 | 전용 스킬 미제공 | 특허로 관련인 조회와 사용자 저장 인계 |
+| 상표 현황 | `update-patent-ledger` | 권리별 `상표`로 조회(읽기 검증됨, 대장 반영은 미구현) |
+| 해외 권리 확인 | 전용 스킬 미제공 | [해외 권리 조회](docs/foreign-rights.md)의 보조 조회 |
+
+특허로에서 얻는 정보와 그 밖의 정보(계약·인력·비용·분석)의 구분은 [IP 관리 범위](docs/ip-management-scope.md)를 따른다. 특허로 화면 주소·열 위치·조작 주의는 [특허로 화면 참조](docs/patentgo-site.md)가 정본이다.
 
 ## 책임 분리
 
@@ -38,9 +50,14 @@ Codex가 대한민국 특허로와 KIPRIS를 사용해 조직의 국내 특허 �
 - 각 `scripts/`: PDF·ZIP 결정적 검증
 - `local/config.json`: 회사명, 권리자 확인어, 특허고객번호, 배포 경로
 - `local/evidence/`: 공식 원본과 검증 기록
-- `docs/`: 공개 가능한 일반 지식과 기준일이 명시된 참고자료
+- `docs/`: 공개 가능한 일반 지식과 기준일이 명시된 참고자료. 특허로 화면 참조·IP 관리 범위·해외 조회 포함, 회사 사건 식별번호는 넣지 않음
+- `scripts/document_catalog.py`: 빠른 조회와 파일명 결정(사용 예시는 `README.md`)
 
-사이트 변경은 해당 참고문서, 공통 정책 변경은 `AGENTS.md`, 회사 변경은 로컬 설정만 수정한다.
+이 문서는 구조와 작업 라우터만 유지하고 세부 운영 정책을 복제하지 않는다.
+
+사이트 변경은 해당 참고문서, 공통 정책 변경은 `AGENTS.md`, 회사 변경은 로컬 설정만 수정한다. 다른 문서의 요약과 정책이 다르면 `AGENTS.md`를 정본으로 삼는다.
+
+로컬 작업은 라우터의 첫 번째 스킬에서 끝내고, 실제 공식 상태나 새 문서가 필요한 경우에만 외부 스킬로 전환한다.
 
 웹사이트·브라우저·보안 프로그램의 화면과 정책은 외부 의존성이므로 지속 동작을 보장하지 않는다. 실제 화면이 문서와 다르면 자동화를 중단하고 최신 공식자료와 사용자 확인을 우선한다.
 

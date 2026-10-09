@@ -21,7 +21,7 @@ RISKY = {".pdf", ".zip", ".xlsx", ".xls", ".docx", ".pptx", ".hwp", ".hwpx",
 TEXT = {"", ".md", ".txt", ".py", ".json", ".yaml", ".yml", ".toml", ".ini", ".cfg"}
 SECRET_KEYS = {"password", "passwd", "secret", "token", "api_key", "apikey", "private_key", "certificate_path"}
 REQUIRED = (".gitignore", ".gitattributes", "AGENTS.md", "PROJECT.md", "README.md", "LICENSE",
-            "config/local.example.json", "scripts/project_check.py")
+            "config/local.example.json", "scripts/project_check.py", "scripts/sync_claude_skills.py", "CLAUDE.md")
 
 
 def config_path() -> Path:
@@ -126,7 +126,9 @@ def setup(create_dirs: bool) -> int:
         return 1
     if create_dirs:
         deploy = paths["deployment_root"]
-        for folder in (deploy, deploy / "등록원부", deploy / "특허본문", deploy / "특허증",
+        for folder in (deploy, *(deploy / name for name in (
+                "1. 등록원부", "2. 특허본문", "3. 등록증", "4. 출원증", "5. 상표",
+                "6. 출원·심사·권리변경", "7. 비용·위임·발명자", "8. 기술이전", "9. 분석·제출자료")),
                        paths["evidence_root"], paths["reference_root"]):
             folder.mkdir(parents=True, exist_ok=True)
     print("설정 검증을 통과했습니다.")
@@ -221,6 +223,24 @@ def validate_skill(folder: Path) -> list[str]:
     return result
 
 
+def validate_policy_layout() -> list[str]:
+    """Keep policy canonical in AGENTS.md and ensure every skill is routed."""
+    result: list[str] = []
+    nested_agents = [path for path in ROOT.rglob("AGENTS.md") if path.resolve() != (ROOT / "AGENTS.md").resolve()]
+    result.extend(f"프로젝트 루트 외 AGENTS.md 금지: {path.relative_to(ROOT)}" for path in nested_agents)
+
+    skill_root = ROOT / ".agents" / "skills"
+    project_text = (ROOT / "PROJECT.md").read_text(encoding="utf-8")
+    if skill_root.exists():
+        for folder in sorted(path for path in skill_root.iterdir() if path.is_dir()):
+            if f"`{folder.name}`" not in project_text:
+                result.append(f"PROJECT.md 작업 라우터에 스킬 누락: {folder.name}")
+            skill_path = folder / "SKILL.md"
+            if skill_path.is_file() and "AGENTS.md" not in skill_path.read_text(encoding="utf-8"):
+                result.append(f"{skill_path.relative_to(ROOT)}: 정책 정본 AGENTS.md 참조 없음")
+    return result
+
+
 def tracked_local() -> list[str]:
     if not (ROOT / ".git").exists():
         return []
@@ -271,6 +291,7 @@ def public_audit() -> int:
     if skill_root.exists():
         for folder in sorted(path for path in skill_root.iterdir() if path.is_dir()):
             findings.extend(validate_skill(folder))
+    findings.extend(validate_policy_layout())
     findings.extend(tracked_local())
     findings = sorted(set(findings))
     if findings:

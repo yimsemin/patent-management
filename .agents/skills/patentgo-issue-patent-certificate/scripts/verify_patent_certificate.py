@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate an Internet-issued Korean patent certificate PDF."""
+"""Validate a Korean patent or trademark certificate PDF (electronic or Internet-issued)."""
 
 from __future__ import annotations
 
@@ -26,6 +26,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--expected-registration", required=True)
     parser.add_argument("--expected-owner", required=True)
     parser.add_argument("--json", dest="json_path", type=Path)
+    parser.add_argument("--right", choices=("patent", "trademark"), default="patent")
     return parser.parse_args()
 
 
@@ -52,17 +53,25 @@ def main() -> int:
     if dates:
         year, month, day = dates[-1]
         issued_date = f"{int(year):04d}-{int(month):02d}-{int(day):02d}"
+    titles = {"patent": ("특허증", "CERTIFICATEOFPATENT"),
+              "trademark": ("상표등록증", "CERTIFICATEOFTRADEMARKREGISTRATION")}[args.right]
+    metadata = {str(key): str(value) for key, value in (reader.metadata or {}).items()}
+    # 전자등록증(수신함 PDF)은 작성자 KIPI이고 발급번호·인터넷 발급 문구가 없다. 인터넷 발급본(온라인등록증)은 둘 다 있다.
+    kind = "online" if issue_match else "electronic"
     checks = {
         "pdf_header": raw.startswith(b"%PDF"),
         "has_pages": len(reader.pages) >= 1,
-        "certificate_title": "특허증" in compact and "CERTIFICATEOFPATENT" in compact.upper(),
+        "certificate_title": titles[0] in compact and titles[1] in compact.upper(),
         "registration_number": expected_registration in compact,
-        "issue_number": bool(issue_match),
         "issue_date": bool(issued_date),
         "owner": expected_owner in compact,
         "issuer": "지식재산처장" in compact or "특허청장" in compact,
-        "internet_security_notice": "인터넷으로발급" in compact and "patent.go.kr" in compact.lower(),
     }
+    if kind == "online":
+        checks["issue_number"] = True
+        checks["internet_security_notice"] = "인터넷으로발급" in compact and "patent.go.kr" in compact.lower()
+    else:
+        checks["electronic_author_kipi"] = metadata.get("/Author", "").upper() == "KIPI"
     errors.extend(name for name, passed in checks.items() if not passed)
     result = {
         "valid": not errors,
@@ -71,9 +80,10 @@ def main() -> int:
         "sha256": hashlib.sha256(raw).hexdigest().upper(),
         "pages": len(reader.pages),
         "expected_registration": args.expected_registration,
+        "kind": kind,
         "detected_issue_number": issue_match.group(1) if issue_match else None,
         "detected_issue_date": issued_date,
-        "metadata": {str(key): str(value) for key, value in (reader.metadata or {}).items()},
+        "metadata": metadata,
         "checks": checks,
         "errors": errors,
     }

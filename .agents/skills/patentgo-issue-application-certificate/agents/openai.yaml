@@ -1,0 +1,5 @@
+interface:
+  display_name: "특허로 출원사실증명 발급"
+  short_description: "미등록 국내·PCT 출원증을 신청하고 PDF를 검증·정리합니다"
+  default_prompt: "Use $patentgo-issue-application-certificate to issue and organize missing application certificates."
+

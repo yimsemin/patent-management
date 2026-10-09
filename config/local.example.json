@@ -11,6 +11,9 @@
     "evidence_root": "local/evidence",
     "reference_root": "local/reference"
   },
+  "ledger": {
+    "current_filename": "특허리스트_YYYYMMDD_agent.xlsx"
+  },
   "patentgo": {
     "customer_number_segments": null
   },
