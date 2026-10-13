@@ -1,0 +1,4 @@
+interface:
+  display_name: "대장 구글 시트 반영"
+  short_description: "로컬 증빙의 권리 현황을 구글 시트에 변경분만 반영합니다"
+  default_prompt: "$sync-ledger-to-gsheet로 로컬 증빙과 마지막 반영본의 차이만 구글 시트에 반영해 주세요."

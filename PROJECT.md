@@ -16,6 +16,8 @@
 ├─ scripts/compare_ledger.py       특허로 조회 결과와 로컬 스냅샷 대조
 ├─ scripts/sync_claude_skills.py   .agents/skills를 .claude/skills로 복사(Git 제외)
 ├─ scripts/document_catalog.py     배포 문서 증분 색인·중복·빠른 검색
+├─ scripts/audit_documents.py      배포 문서 전수 점검(파일명·식별번호·문서 유형·중복·공보 오배치)
+├─ scripts/parse_register.py       등록원부 파싱(연차료 이력·존속기간·청구항·권리 이전·미반영 접수)
 ├─ scripts/kipris_plus.py          KIPRIS Plus Open API 호출기(예산·캐시, 개발 중: docs/KIPRIS_Plus_개발_인계.md)
 ├─ local/                          회사 설정·증빙·사내 참고자료, Git 제외
 ├─ LICENSE                         MIT 라이선스
@@ -36,6 +38,7 @@
 | 등록원부 | `patentgo-issue-register-copy` | 특허로 교부신청·증명서수신함 |
 | 특허증·상표등록증 | `patentgo-issue-patent-certificate` | 특허로 전자등록증 신청·수신함 다운로드(공인인증서 필요) |
 | 미등록 국내·PCT 출원증 | `patentgo-issue-application-certificate` | 특허로 출원사실증명 발급 |
+| 대장을 구글 시트에 반영 | `sync-ledger-to-gsheet` | 로컬 증빙에서 행을 만들어 변경분만 시트 커넥터로 쓰기 |
 | 미공개 출원원본 | 전용 스킬 미제공 | 특허로 관련인 조회와 사용자 저장 인계 |
 | 상표 현황 | `update-patent-ledger` | 권리별 `상표`로 조회(읽기 검증됨, 대장 반영은 미구현) |
 | 해외 권리 확인 | 전용 스킬 미제공 | [해외 권리 조회](docs/foreign-rights.md)의 보조 조회 |

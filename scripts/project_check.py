@@ -304,6 +304,7 @@ def public_audit() -> int:
 
 
 def main() -> int:
+    sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     setup_parser = commands.add_parser("setup")

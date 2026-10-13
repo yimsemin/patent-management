@@ -21,6 +21,8 @@
 | 특허증·상표등록증 발급 보조 | 특허로 전자등록증 신청, 수신함 다운로드(공인인증서 한 번 더 필요), PDF 내용·해시 검증 |
 | 출원사실증명 발급 보조 | 미등록 국내·PCT 출원의 출원증 신청, PDF 검증·정리 |
 | 기존 문서 정리 | 최신 대장의 h번호와 식별번호에 맞춘 표준 파일명과 폴더 |
+| 문서·원부 전수 점검 | 파일명·식별번호·문서 유형·중복 점검, 등록원부의 연차료 이력·존속기간·청구항·권리 이전·미반영 접수 파싱 |
+| 구글 시트 반영 | 로컬 증빙의 권리 현황을 구글 시트에 변경분만 반영(`sync-ledger-to-gsheet`) |
 | 공개 전 검사 | 회사명, 사용자 절대경로, 인증서·Office·PDF·ZIP 같은 위험 파일 탐지 |
 
 ## 할 수 없는 일
@@ -99,6 +101,8 @@ python scripts/project_check.py setup --create-dirs
 
 원하면 `$organize-patent-repository`(Claude Code는 `/organize-patent-repository`), `$update-patent-ledger`, `$download-kipris-publications`, `$patentgo-issue-register-copy`, `$patentgo-issue-patent-certificate`, `$patentgo-issue-application-certificate`처럼 스킬을 직접 지정할 수 있습니다. 로컬 정리는 첫 번째 스킬만 사용하고, 실제 사이트 조회·발급이 필요할 때만 해당 외부 작업 스킬로 전환합니다.
 
+대장을 구글 시트에 둔다면 `$sync-ledger-to-gsheet`로 변경분만 반영합니다.
+
 마감 점검은 `$check-patent-deadlines`(Claude Code는 `/check-patent-deadlines`)로 요청하며, 특허로 나의 할일의 연차등록·갱신·심사청구 등 마감 대상을 읽기만 합니다.
 
 신청·제출·수수료가 있는 동작은 최종 버튼을 누르기 전에 에이전트가 대상과 조건을 다시 확인합니다. 요청 문장에 "수수료가 0원이면 신청 클릭까지 해도 돼"를 넣으면 무료 발급은 한 번에 진행됩니다(그 대화에서만 유효). 에이전트 도구가 `신청` 클릭을 거부하면 입력을 채운 상태에서 사용자가 직접 클릭합니다.
@@ -110,7 +114,7 @@ python scripts/project_check.py setup --create-dirs
 | 특허 | 검증됨 | 검증됨 | 전자등록증(특허증)·등록원부 사본 무료 발급·저장 검증됨 |
 | 실용신안 | 특허와 같은 화면, 미검증 | 미검증 | 미검증 |
 | 디자인 | 화면 확인, 보유 건 없어 미검증 | 미검증 | 미검증 |
-| 상표 | 조회 검증됨, 대장 반영 미구현 | 갱신 대상은 미검증 | 전자등록증 신청 접수됨, 수신함 도착·다운로드 미확인 |
+| 상표 | 조회 검증됨, 대장 반영 미구현 | 갱신 대상은 미검증 | 상표등록증 전자등록증 신청·수신함 도착·다운로드·검증 확인(공인인증서 비밀번호는 사용자 입력) |
 | 해외(US·EP·JP·CN) | [보조 조회만](docs/foreign-rights.md) | 미제공 | 미제공 |
 
 계약·인력·비용처럼 특허로에 없는 정보는 [IP 관리 범위](docs/ip-management-scope.md)를 따릅니다. 특허로 화면 주소와 조작 주의는 [특허로 화면 참조](docs/patentgo-site.md)에 있습니다.
@@ -122,11 +126,13 @@ python scripts/project_check.py setup --create-dirs
 ```powershell
 python scripts/document_catalog.py current-ledger
 python scripts/document_catalog.py rights-summary
-python scripts/document_catalog.py right h65
+python scripts/document_catalog.py right h12
 python scripts/document_catalog.py missing
 python scripts/document_catalog.py missing --kind 등록원부 --country KR --status 등록
-python scripts/document_catalog.py find h65
+python scripts/document_catalog.py find h12
 python scripts/document_catalog.py next-ledger --proposed "회사명_특허리스트_20260817_agent.xlsx"
+python scripts/audit_documents.py
+python scripts/parse_register.py
 ```
 
 문서 `find`와 `summary`는 현재 대장이 아닌 루트 XLSX를 기본 제외하며, 과거 대장까지 필요한 경우에만 `--include-history`를 추가합니다. `next-ledger`는 XLSX를 열지 않고 다음 파일명을 출력합니다.

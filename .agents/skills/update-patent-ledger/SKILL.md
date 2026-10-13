@@ -18,6 +18,12 @@ description: "특허로 관련인 전체 조회로 특허관리대장·권리 �
 7. `AGENTS.md`의 사람용 대장·기계용 색인 기준으로 새 통합문서와 `ledger_snapshot.json`을 만든다.
 8. `next-ledger --proposed`로 파일명을 정하고 `AGENTS.md`의 최종 배포 절차를 수행한다.
 
+## 원부 기준 정정과 비용
+
+- 존속기간 만료·청구항 수는 출원일 계산이 아니라 `1. 등록원부` 표시를 따른다(분할출원은 원출원일 기준, 일부포기로 청구항이 줄 수 있다). `python scripts/parse_register.py`로 읽어 대장과 대조한다.
+- 연차료 납부이력은 원부 `특허료란`에서 얻는다. 권리 이전 등록일 이전 납부분은 양도인 부담이므로 자사 비용에서 분리한다(`parse_register.py`의 `transfers`).
+- 문서 보유·문서 유형은 `python scripts/audit_documents.py`로 점검한다. 공보인데 `2. 특허본문` 밖에 있는 PDF와 이미지 PDF를 찾는다.
+
 ## 최소 시트·검증
 
 시트 구성, 식별번호 형식과 렌더링 범위는 `AGENTS.md`를 따른다. 조회·변경 건수, 중복 식별번호, 수식 오류와 `rights-summary` 총계를 검사하고 문서 존재·중복은 카탈로그로 검증한다.

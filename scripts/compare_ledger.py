@@ -5,7 +5,7 @@
   reg,<등록번호>,             등록 조회
   pct,<국제출원번호>,<상태>    PCT 조회
   due,<등록번호>,<마감기한 YYYY.MM.DD>,<금액>   연차등록대상
-식별번호는 숫자만 비교한다.
+식별번호는 숫자만 비교하며 등록번호의 `-00-00` 접미는 있어도 없어도 된다.
 """
 from __future__ import annotations
 
@@ -16,35 +16,47 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SNAPSHOT = ROOT / "local" / "evidence" / "_index" / "ledger_snapshot.json"
-STATUS_MAP = {"등록": "등록", "등록결정": "출원", "진행중": "출원", "재심사": "출원",
-              "거절": "거절/취하", "취하": "거절/취하"}
 
 
 def digits(value: str | None) -> str:
     return re.sub(r"\D", "", value or "")
 
 
+def reg_key(value: str | None) -> str:
+    """등록번호를 `10-1234567`(포털 `10-1234567-00-00` 포함) 숫자 키로 정규화한다."""
+    return digits(re.sub(r"-00-00$", "", (value or "").strip()))
+
+
 def portal_status(text: str) -> str | None:
-    for key, mapped in STATUS_MAP.items():
-        if text.startswith(key) or key in text:
-            return mapped
+    if text.startswith("취하"):
+        return "거절/취하"
+    if "재심사중" in text:
+        return "출원"
+    if text.startswith("거절"):
+        return "거절/취하"
+    if text.startswith(("등록결정", "진행중")):
+        return "출원"
+    if text.startswith("등록"):
+        return "등록"
     return None
 
 
 def main() -> int:
+    sys.stdin.reconfigure(encoding="utf-8")
+    sys.stdout.reconfigure(encoding="utf-8")
     if not SNAPSHOT.is_file():
         print("스냅샷이 없습니다: local/evidence/_index/ledger_snapshot.json", file=sys.stderr)
         return 1
     rights = json.loads(SNAPSHOT.read_text(encoding="utf-8"))["rights"]
     by_app = {digits(r.get("application_number")): r for r in rights if r.get("application_number")}
-    by_reg = {digits(r.get("registration_number")): r for r in rights if r.get("registration_number")}
+    by_reg = {reg_key(r.get("registration_number")): r for r in rights if r.get("registration_number")}
     rows = [line.strip().split(",") for line in sys.stdin if line.strip()]
     seen_app: set[str] = set()
     seen_reg: set[str] = set()
     seen_pct: set[str] = set()
     out: list[str] = []
     for row in rows:
-        kind, ident = row[0], digits(row[1])
+        kind, ident = row[0], reg_key(row[1]) if row[0] in ("reg", "due") else digits(row[1])
         value = row[2] if len(row) > 2 else ""
         if kind == "app":
             seen_app.add(ident)
@@ -83,7 +95,7 @@ def main() -> int:
     if seen_reg:
         missing = [f"h{r['h_number']} {r['registration_number']}" for r in domestic
                    if r.get("registration_number") and r["status"] == "등록"
-                   and digits(r["registration_number"]) not in seen_reg]
+                   and reg_key(r["registration_number"]) not in seen_reg]
         out.extend(f"포털 등록 조회에 없는 대장 등록 {m}" for m in missing)
     print(f"대조 {len(rows)}행, 차이 {len(out)}건")
     for line in out:

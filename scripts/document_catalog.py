@@ -434,7 +434,7 @@ def audit_zips(connection: sqlite3.Connection, root: Path) -> None:
 
 def main() -> int:
     if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(errors="replace")
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(description="특허 문서 배포 폴더의 증분 파일 카탈로그")
     subparsers = parser.add_subparsers(dest="command", required=True)
     subparsers.add_parser("refresh", help="변경된 파일만 다시 해시해 카탈로그 갱신")

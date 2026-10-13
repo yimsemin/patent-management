@@ -56,7 +56,7 @@ def main() -> int:
     titles = {"patent": ("특허증", "CERTIFICATEOFPATENT"),
               "trademark": ("상표등록증", "CERTIFICATEOFTRADEMARKREGISTRATION")}[args.right]
     metadata = {str(key): str(value) for key, value in (reader.metadata or {}).items()}
-    # 전자등록증(수신함 PDF)은 작성자 KIPI이고 발급번호·인터넷 발급 문구가 없다. 인터넷 발급본(온라인등록증)은 둘 다 있다.
+    # 전자등록증(수신함 PDF)은 발급번호·인터넷 발급 문구가 없고 특허증은 작성자가 KIPI다(상표등록증은 작성자가 담당자 이름). 인터넷 발급본(온라인등록증)은 발급번호·문구가 모두 있다.
     kind = "online" if issue_match else "electronic"
     checks = {
         "pdf_header": raw.startswith(b"%PDF"),
@@ -70,7 +70,7 @@ def main() -> int:
     if kind == "online":
         checks["issue_number"] = True
         checks["internet_security_notice"] = "인터넷으로발급" in compact and "patent.go.kr" in compact.lower()
-    else:
+    elif args.right == "patent":
         checks["electronic_author_kipi"] = metadata.get("/Author", "").upper() == "KIPI"
     errors.extend(name for name, passed in checks.items() if not passed)
     result = {

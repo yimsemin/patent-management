@@ -17,7 +17,7 @@ description: "외부 사이트를 조회하지 않고 로컬 배포 루트의 �
 
 1. `project_check.py setup`으로 설정을 확인한다.
 2. `current-ledger`, `rights-summary`, 필요한 `right`·`find`만 실행해 대상과 완료 기준을 고정한다. 과거 XLSX를 내용 검색에 쓰지 않는다.
-3. 파일 분류·표준 이름·중복 제거는 `AGENTS.md`의 정본과 파일명 기준만 적용한다. 불확실한 매핑은 추정하지 않는다.
+3. 파일 분류·표준 이름·중복 제거는 `AGENTS.md`의 정본과 파일명 기준만 적용한다. 불확실한 매핑은 추정하지 않는다. 먼저 `python scripts/audit_documents.py`를 실행해 파일명 규칙·식별번호·문서 유형·중복·공보 오배치(예: 6번 폴더의 `hNN(거절).pdf`가 공개전문인 경우)를 한 번에 점검한다.
 4. XLSX를 바꾸면 `AGENTS.md`의 사람용 대장·기계용 색인 기준으로 필요한 열과 시트만 유지한다.
 5. 새 대장 이름은 `python scripts/document_catalog.py next-ledger --proposed "원하는_YYYYMMDD_파일명.xlsx"`으로 정한다.
 6. 작업 뒤 필요한 카탈로그 검사만 한 번씩 실행하고, 현재 대장이 바뀌면 스냅샷과 `ledger.current_filename`을 검증 후 함께 갱신한다.
