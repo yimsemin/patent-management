@@ -1,4 +1,4 @@
 interface:
   display_name: "특허로 전자등록증 발급"
   short_description: "특허로 전자등록증을 신청하고 수신함 PDF를 검증합니다"
-  default_prompt: "Use $patentgo-issue-patent-certificate to request and verify the requested electronic patent or trademark certificates."
+  default_prompt: "$patentgo-issue-patent-certificate로 요청한 전자등록증(특허증·상표등록증)을 신청하고 검증해 주세요."

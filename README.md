@@ -23,6 +23,7 @@
 | 기존 문서 정리 | 최신 대장의 h번호와 식별번호에 맞춘 표준 파일명과 폴더 |
 | 문서·원부 전수 점검 | 파일명·식별번호·문서 유형·중복 점검, 등록원부의 연차료 이력·존속기간·청구항·권리 이전·미반영 접수 파싱 |
 | 구글 시트 반영 | 로컬 증빙의 권리 현황을 구글 시트에 변경분만 반영(`sync-ledger-to-gsheet`) |
+| 해외 권리 보조 조회 | 대장의 해외·PCT 번호를 Google Patents에서 조회해 서지·패밀리·법적 이벤트를 수집(비공식 추정, `research-foreign-patents`) |
 | 공개 전 검사 | 회사명, 사용자 절대경로, 인증서·Office·PDF·ZIP 같은 위험 파일 탐지 |
 
 ## 할 수 없는 일
@@ -32,8 +33,8 @@
 - 인증서 비밀번호, 개인키, OTP를 받거나 저장하지 않습니다.
 - CAPTCHA, 인증서 선택창, 일부 통합뷰어·보안창을 우회하지 않습니다.
 - 화면이 바뀐 상태에서 버튼이나 내부 URL을 추측해 계속 진행하지 않습니다.
-- 현재 제공 범위는 대한민국 특허와 PCT 현황 중심이며 해외 관청별 절차는 포함하지 않습니다.
-- 미공개 출원원본의 보안뷰어 저장은 아직 완전 자동화하지 않습니다.
+- 해외 권리는 Google Patents 번호 조회로 서지·패밀리·법적 이벤트를 모으는 보조 수단만 제공하며 해외 관청별 절차와 법적 상태의 확정은 포함하지 않습니다.
+- 미공개 출원원본은 통합뷰어에서 PDF를 저장하는 한 단계를 사용자가 직접 해야 하며, 나머지(조회·검증·배포)는 에이전트가 처리합니다.
 
 중요한 법률·권리 상태는 변리사 또는 담당 전문가와 최종 확인해야 합니다.
 
@@ -99,7 +100,7 @@ python scripts/project_check.py setup --create-dirs
 - “전자등록증 두 건을 신청해서 등록증 폴더에 정리해줘.”
 - “외부 사이트는 열지 말고 현재 폴더의 중복 문서와 과거 대장만 정리해줘.”
 
-원하면 `$organize-patent-repository`(Claude Code는 `/organize-patent-repository`), `$update-patent-ledger`, `$download-kipris-publications`, `$patentgo-issue-register-copy`, `$patentgo-issue-patent-certificate`, `$patentgo-issue-application-certificate`처럼 스킬을 직접 지정할 수 있습니다. 로컬 정리는 첫 번째 스킬만 사용하고, 실제 사이트 조회·발급이 필요할 때만 해당 외부 작업 스킬로 전환합니다.
+원하면 `$organize-patent-repository`(Claude Code는 `/organize-patent-repository`), `$update-patent-ledger`, `$download-kipris-publications`, `$patentgo-issue-register-copy`, `$patentgo-issue-patent-certificate`, `$patentgo-issue-application-certificate`, `$research-foreign-patents`처럼 스킬을 직접 지정할 수 있습니다. 로컬 정리는 첫 번째 스킬만 사용하고, 실제 사이트 조회·발급이 필요할 때만 해당 외부 작업 스킬로 전환합니다.
 
 대장을 구글 시트에 둔다면 `$sync-ledger-to-gsheet`로 변경분만 반영합니다.
 

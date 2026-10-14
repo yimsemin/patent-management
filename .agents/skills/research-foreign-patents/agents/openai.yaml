@@ -1,0 +1,4 @@
+interface:
+  display_name: "해외 특허 조사"
+  short_description: "대장의 해외 권리와 PCT 건을 번호별로 조회해 서지·패밀리·법적 이벤트를 수집합니다"
+  default_prompt: "$research-foreign-patents로 대장의 해외 권리를 Google Patents에서 번호별로 조회하고 대장과 모순되는 항목을 정리해 주세요."

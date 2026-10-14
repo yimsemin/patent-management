@@ -1,4 +1,4 @@
 interface:
   display_name: "KIPRIS 특허본문 다운로드"
   short_description: "공개 공보 PDF를 찾아 검증하고 표준 파일명으로 정리합니다"
-  default_prompt: "Use $download-kipris-publications to download and verify the requested public patent publications."
+  default_prompt: "$download-kipris-publications로 요청한 공고전문·공개전문을 KIPRIS에서 받아 검증하고 정리해 주세요."

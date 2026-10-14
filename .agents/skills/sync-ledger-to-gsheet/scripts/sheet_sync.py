@@ -20,9 +20,16 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(PROJECT_ROOT / "scripts"))
 from document_catalog import configured_path, load_config  # noqa: E402
+from procedure_deadlines import compute as compute_procedure, load_data as load_procedure_data  # noqa: E402
 
 TAB_LEDGER, TAB_FEES, TAB_COSTS, TAB_DUE = "권리별 작업대장", "연차료 납부이력", "비용 내역", "기한 일정"
+LEDGER_VALUE_COLUMNS = 29  # 권리별 작업대장에서 스크립트가 쓰는 값 열 수(머리글 `번호(h)`~`최종확인일`). 수식·입력 열은 그 오른쪽이다
 NUMERIC_ID = re.compile(r"^[\d.]+$")  # 숫자로만 된 식별번호(해외 번호 등)는 앞에 '를 붙여 문자열로 보존
+
+
+def cost_skipped(status: str) -> bool:
+    """비용 내역 '확정 여부'가 연차료 이력과 중복(`연차료 이력에 포함`)이거나 자사 권리가 아닌(`… 외`) 건은 시트에서 뺀다."""
+    return status == "연차료 이력에 포함" or status.endswith(" 외")
 
 
 def keep_text(value):
@@ -92,21 +99,31 @@ def build() -> dict:
     register = json.loads(register_files[-1].read_text(encoding="utf-8")) if register_files else {}
     costs_path = index / "비용내역.json"
     costs = json.loads(costs_path.read_text(encoding="utf-8")) if costs_path.exists() else []
+    costs = [c for c in costs if not cost_skipped(c[11])]
     docs = doc_states(audit, rights)
+
+    fee_filed = {int(h) for h, item in register.items() if (item or {}).get("pending_annual_fee")}
+    procedure = compute_procedure(rights, load_procedure_data(evidence), fee_filed=fee_filed)
 
     ledger = []
     for r in sorted(rights, key=lambda x: int(x["h_number"])):
         h = int(r["h_number"])
+        step = procedure[h]
         ledger.append([
             h, r.get("country"), r.get("status"), r.get("portal_status") or "", r.get("title") or "",
             keep_text(r.get("application_number") or ""), keep_text(r.get("registration_number") or ""),
             r.get("application_date") or "", r.get("registration_date") or "", r.get("expiration_date") or "",
             r.get("claim_count") or (register.get(str(h)) or {}).get("claims") or "",
             r.get("owner") or (register.get(str(h)) or {}).get("owner") or "", r.get("agent") or "", r.get("patent_grade") or "",
-            r.get("grade_source") or "", r.get("family") or "", r.get("application_field") or "", r.get("expected_effect") or "",
+            r.get("grade_source") or "", step["family"], step["priority"], step["step"], step["step_date"],
+            r.get("application_field") or "", r.get("expected_effect") or "",
             r.get("annuity_due_date") or "", r.get("annuity_year") or "", r.get("annuity_amount") or "",
             *docs[h], r.get("last_confirmed") or "",
         ])
+
+    for row in ledger:
+        if len(row) != LEDGER_VALUE_COLUMNS:
+            raise SystemExit(f"작업대장 값 열 수가 LEDGER_VALUE_COLUMNS({LEDGER_VALUE_COLUMNS})와 다르다: h{row[0]}는 {len(row)}열")
 
     fees = []
     for h, item in sorted(register.items(), key=lambda x: int(x[0])):
@@ -131,7 +148,7 @@ def build() -> dict:
 def tab_layout(tab: str, row: list) -> list[tuple[str, list]]:
     """행 배열을 시트의 값 열 구간(수식 열 제외)으로 자른다: [(시작열 문자, 값 목록)]."""
     if tab == TAB_LEDGER:
-        return [("A", row[:26])]
+        return [("A", row[:LEDGER_VALUE_COLUMNS])]
     if tab == TAB_FEES:
         return [("A", row[:8])]
     if tab == TAB_COSTS:
