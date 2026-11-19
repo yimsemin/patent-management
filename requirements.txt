@@ -1,1 +1,1 @@
-pypdf>=5,<7
+pypdf[crypto]>=7.0.1,<8
