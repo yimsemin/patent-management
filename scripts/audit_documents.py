@@ -48,6 +48,32 @@ def doc_type(text: str, is_form: bool) -> str:
     return "기타"
 
 
+def reconcile_missing(snapshot: dict, files: list[dict]) -> dict[str, list[str]]:
+    """확보된 문서종류를 스냅샷 `missing_documents`에서 뺀다(추가는 하지 않는다).
+
+    등록·소멸 권리의 특허본문은 등록공보(공고전문)일 때만 확보로 본다.
+    """
+    have: dict[int, dict[str, set[str]]] = {}
+    for entry in files:
+        if "h" in entry:
+            have.setdefault(entry["h"], {}).setdefault(entry["kind"], set()).add(entry.get("doctype", ""))
+    resolved: dict[str, list[str]] = {}
+    for right in snapshot["rights"]:
+        missing = right.get("missing_documents") or []
+        h = int(right["h_number"])
+        remaining = []
+        for kind in missing:
+            doctypes = have.get(h, {}).get(kind, set())
+            needs_gazette = kind == "특허본문" and right.get("status") in ("등록", "소멸")
+            if doctypes and (not needs_gazette or "등록공보" in doctypes):
+                resolved.setdefault(str(h), []).append(kind)
+            else:
+                remaining.append(kind)
+        if "missing_documents" in right:
+            right["missing_documents"] = remaining
+    return resolved
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", help="출력 JSON 경로")
@@ -139,6 +165,10 @@ def main() -> int:
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps({"files": files, "dups": dups, "misplaced_publications": misplaced, "matrix": matrix},
                               ensure_ascii=False, indent=1), encoding="utf-8")
+    resolved = reconcile_missing(snapshot, files)
+    if resolved:
+        (evidence / "_index" / "ledger_snapshot.json").write_text(
+            json.dumps(snapshot, ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
     flagged = [e for e in files if e["issues"]]
     kinds = collections.Counter((e.get("kind"), e.get("doctype")) for e in files)
     print(f"파일 {len(files)}건, 이슈 {len(flagged)}건, 중복 그룹 {len(dups)}건, 공보 오배치 {len(misplaced)}건")
@@ -146,6 +176,8 @@ def main() -> int:
         print(" ", key, count)
     for item in misplaced:
         print("공보 오배치:", item)
+    if resolved:
+        print("스냅샷 missing_documents에서 뺀 문서:", resolved)
     print(f"출력: {out}")
     return 0
 

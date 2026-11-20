@@ -15,8 +15,8 @@ description: "특허로 관련인 전체 조회로 특허관리대장·권리 �
 4. 원본 조회 XLS를 보존하고 모든 페이지 표를 구조화 JSON 하나로 수집한다.
 5. 출원번호, 등록번호, PCT 국제출원번호로 조정하되 현재 조회에 없다는 이유만으로 과거 권리를 삭제하지 않는다.
 6. 소멸·거절·취하·출처 누락·PCT 충돌·해외 국내단계는 이력 또는 검토 대상으로 보존한다.
-7. `AGENTS.md`의 사람용 대장·기계용 색인 기준으로 새 통합문서와 `ledger_snapshot.json`을 만든다.
-8. `next-ledger --proposed`로 파일명을 정하고 `AGENTS.md`의 최종 배포 절차를 수행한다.
+7. `ledger_snapshot.json`을 고치고 `AGENTS.md`의 사람용 대장·기계용 색인 기준으로 `python scripts/ledger_edit.py`(edits JSON)가 새 통합문서를 만든다. 파일명은 스크립트가 `next-ledger`로 정한다.
+8. 검증 뒤 `document_catalog.py use-ledger`로 현재 대장을 바꾼다.
 
 ## 원부 기준 정정과 비용
 

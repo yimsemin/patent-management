@@ -14,6 +14,9 @@
   "ledger": {
     "current_filename": "특허리스트_YYYYMMDD_agent.xlsx"
   },
+  "gsheet": {
+    "spreadsheet_id": null
+  },
   "patentgo": {
     "customer_number_segments": null
   },

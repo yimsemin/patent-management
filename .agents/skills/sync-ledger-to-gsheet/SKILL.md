@@ -10,14 +10,14 @@ description: "로컬 증빙(스냅샷·등록원부 파싱·문서 점검·비�
 ## 전제
 
 - `ledger_snapshot.json`, `전수조사/<날짜>/문서점검.json`(`audit_documents.py`), `전수조사/<날짜>/등록원부_파싱.json`(`parse_register.py`), `_index/비용내역.json`(수동 입력)이 최신이어야 한다.
-- 시트 ID는 사용자가 알려 준다. 커넥터 계정에 편집 권한이 있어야 하며, 없으면 사용자에게 권한을 요청한다. 브라우저로 시트를 직접 입력하지 않는다.
+- 시트 ID는 설정 `gsheet.spreadsheet_id`에 둔다. 비어 있으면 사용자에게 받아(또는 `search_files`로 찾아 확인받아) 설정에 저장한다. 커넥터 계정에 편집 권한이 있어야 하며, 없으면 사용자에게 권한을 요청한다. 브라우저로 시트를 직접 입력하지 않는다.
 
 ## 실행
 
-1. `python .agents/skills/sync-ledger-to-gsheet/scripts/sheet_sync.py build`로 탭별 행 배열을 만든다.
-2. `... sheet_sync.py diff`로 마지막 반영본과 비교한다. 출력의 `patches`가 바뀐 구간뿐이다. 처음이거나 변경이 많으면 `build`된 `gsheet_target.json`의 해당 탭을 25행 단위로 나눠 쓴다.
-3. 각 patch를 시트 커넥터 `update_values`로 쓴다. **값은 스크립트 출력 그대로 쓰고 손으로 다시 입력하지 않는다.** 한글을 `\u` 이스케이프로 바꾸지 않는다.
-4. 쓴 구간을 `get_values`로 한 번 읽어 어긋남과 오류 값(`#REF!` 등)을 확인한다.
+1. 입력을 갱신한다: `python scripts/audit_documents.py`, `python scripts/parse_register.py`(`--h`는 같은 날짜 출력 파일의 기존 결과에 합친다). `audit_documents.py`는 확보된 문서를 스냅샷 `missing_documents`에서 뺀다(추가는 사람이 한다).
+2. `python .agents/skills/sync-ledger-to-gsheet/scripts/sheet_sync.py diff`는 탭별 행 배열을 다시 만들고 마지막 반영본과 셀 단위로 비교한다. `patches`가 바뀐 구간뿐이고(바뀐 열은 세로, 같은 행 범위의 인접 열은 직사각형), `new_rows`는 수식 열을 채워야 할 새 행이다. 처음이면 `build`로 만든 `gsheet_target.json`의 해당 탭을 25행 단위로 나눠 쓴다.
+3. 각 patch를 시트 커넥터 `update_values`로 쓴다(시트 ID는 출력의 `spreadsheet_id`). **값은 스크립트 출력 그대로 쓰고 손으로 다시 입력하지 않는다.** 한글을 `\u` 이스케이프로 바꾸지 않는다. `new_rows`는 같은 행의 수식 열을 `copyPaste`(`PASTE_FORMULA`)로 채운다.
+4. 쓴 구간과 새 행의 수식 열을 `get_values`로 한 번 읽어 어긋남, 빈 수식 칸, 오류 값(`#REF!` 등)을 확인한다.
 5. 성공하면 `... sheet_sync.py mark-pushed`로 반영본을 확정한다.
 
 ## 탭과 열

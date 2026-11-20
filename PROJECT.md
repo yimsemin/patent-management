@@ -16,11 +16,13 @@
 ├─ scripts/compare_ledger.py       특허로 조회 결과와 로컬 스냅샷 대조
 ├─ scripts/sync_claude_skills.py   .agents/skills를 .claude/skills로 복사(Git 제외)
 ├─ scripts/document_catalog.py     배포 문서 증분 색인·중복·빠른 검색
-├─ scripts/audit_documents.py      배포 문서 전수 점검(파일명·식별번호·문서 유형·중복·공보 오배치)
+├─ scripts/ledger_edit.py          현재 대장의 셀을 고쳐 새 대장 XLSX로 저장·검증(openpyxl, 파일명은 next-ledger가 결정)
+├─ scripts/audit_documents.py      배포 문서 전수 점검(파일명·식별번호·문서 유형·중복·공보 오배치)과 스냅샷 missing 정리
 ├─ scripts/parse_register.py       등록원부 파싱(연차료 이력·존속기간·청구항·권리 이전·미반영 접수)
 ├─ scripts/procedure_deadlines.py  권리별 우선일·패밀리 ID·다음 절차 기한 계산(입력: _index/priority_procedure.json)
 ├─ scripts/kipris_plus.py          KIPRIS Plus Open API 호출기(예산·캐시, 개발 중: docs/KIPRIS_Plus_개발_인계.md)
 ├─ scripts/foreign_lookup.py       해외 권리 번호별 Google Patents 조회(서지·패밀리·법적 이벤트, 캐시·간격·중단 규칙)
+├─ pyproject.toml · uv.lock        의존성(pypdf, openpyxl)과 잠금. `.python-version`이 Python 버전
 ├─ local/                          회사 설정·증빙·사내 참고자료, Git 제외
 ├─ LICENSE                         MIT 라이선스
 ├─ AGENTS.md                       공통 보안·보관·실행 규칙

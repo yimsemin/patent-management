@@ -2,10 +2,12 @@
 
 명령
   build               탭별 행 배열을 <evidence>/_index/gsheet_target.json 으로 저장하고 요약만 출력
-  diff                gsheet_state.json(마지막 반영본)과 비교해 바뀐 구간만 patches JSON으로 출력
+  diff                build를 다시 실행한 뒤 gsheet_state.json(마지막 반영본)과 셀 단위로 비교해 바뀐 구간만 출력
   mark-pushed         현재 target을 state로 확정(커넥터 쓰기 성공 뒤에 실행)
 
-patches의 각 항목은 {"tab", "range", "values"}이며 시트 커넥터 update_values에 그대로 넣는다.
+patches의 각 항목은 {"tab", "range", "values"}이며 시트 커넥터 update_values에 그대로 넣는다. 바뀐 셀이 있는 열은 세로로,
+같은 행 범위의 인접 열은 직사각형으로 합친다. new_rows는 수식 열을 아래로 채워야 할 새 행이다.
+spreadsheet_id는 설정 `gsheet.spreadsheet_id`(선택)다.
 값은 UTF-8 한글 그대로 출력한다(이스케이프하지 않는다). 수식 열(작업대장 AA~AE, 이력 I, 비용 J, 기한 E·G·H·I)은 다루지 않는다.
 """
 from __future__ import annotations
@@ -167,23 +169,83 @@ def command_build(_args) -> int:
     return 0
 
 
+FORMULA_COLUMNS = {TAB_LEDGER: "AD:AT", TAB_FEES: "I", TAB_COSTS: "J", TAB_DUE: "E, G:I"}
+GAP_BRIDGE = 2  # 바뀐 셀 사이에 바뀌지 않은 행이 이만큼 이하이면 한 구간으로 합친다(값은 target과 같아 안전하다)
+
+
+def row_cells(tab: str, row: list) -> dict[int, object]:
+    cells: dict[int, object] = {}
+    for start, values in tab_layout(tab, row):
+        first = ord(start) - 65
+        for offset, value in enumerate(values):
+            cells[first + offset] = value
+    return cells
+
+
+def cell_patches(tab: str, target: list[list], old: list[list]) -> tuple[list[dict], list[int]]:
+    """target과 old(마지막 반영본)를 셀 단위로 비교해 최소 patch와 새 행 번호를 낸다."""
+    changed: dict[tuple[int, int], object] = {}
+    new_rows: list[int] = []
+    for i, row in enumerate(target):
+        cells = row_cells(tab, row)
+        if i >= len(old):
+            new_rows.append(i + 2)
+            continue
+        before = row_cells(tab, old[i])
+        changed.update({(i, col): value for col, value in cells.items() if before.get(col) != value})
+    for i in range(len(target), len(old)):  # 줄어든 행은 비운다
+        changed.update({(i, col): "" for col in row_cells(tab, old[i])})
+
+    def value_at(i: int, col: int):
+        return row_cells(tab, target[i]).get(col, "") if i < len(target) else ""
+
+    runs: dict[int, list[list[int]]] = {}
+    for col in sorted({col for _, col in changed}):
+        rows = sorted(i for i, c in changed if c == col)
+        merged = [[rows[0], rows[0]]]
+        for i in rows[1:]:
+            if i - merged[-1][1] - 1 <= GAP_BRIDGE:
+                merged[-1][1] = i
+            else:
+                merged.append([i, i])
+        runs[col] = merged
+    blocks: list[tuple[int, int, int, int]] = []  # (첫 열, 끝 열, 첫 행, 끝 행)
+    for col in sorted(runs):
+        for r1, r2 in runs[col]:
+            if blocks and blocks[-1][1] == col - 1 and blocks[-1][2:] == (r1, r2):
+                blocks[-1] = (blocks[-1][0], col, r1, r2)
+            else:
+                blocks.append((col, col, r1, r2))
+    patches = []
+    for c1, c2, r1, r2 in blocks:
+        values = [[value_at(i, col) for col in range(c1, c2 + 1)] for i in range(r1, r2 + 1)]
+        patches.append({"tab": tab, "range": f"'{tab}'!{col_letter(c1)}{r1 + 2}:{col_letter(c2)}{r2 + 2}", "values": values})
+    if new_rows:  # 새 행은 값 열 구간별로 한 번에 쓴다
+        first, last = new_rows[0] - 2, new_rows[-1] - 2
+        for start, values in tab_layout(tab, target[first]):
+            c1 = ord(start) - 65
+            block = [tab_layout(tab, target[i]) for i in range(first, last + 1)]
+            index = [seg for seg, _ in tab_layout(tab, target[first])].index(start)
+            rows = [item[index][1] for item in block]
+            patches.append({"tab": tab, "range": f"'{tab}'!{start}{first + 2}:{col_letter(c1 + len(values) - 1)}{last + 2}", "values": rows})
+    return patches, new_rows
+
+
 def command_diff(args) -> int:
-    _, _, index = paths()
-    target = json.loads((index / "gsheet_target.json").read_text(encoding="utf-8"))
+    config, _, index = paths()
+    target = build()
+    (index / "gsheet_target.json").write_text(json.dumps(target, ensure_ascii=False), encoding="utf-8")
     state_path = index / "gsheet_state.json"
     state = json.loads(state_path.read_text(encoding="utf-8")) if state_path.exists() else {}
-    patches = []
+    patches, new_rows = [], []
     for tab, rows in target.items():
-        old = state.get(tab, [])
-        for i, row in enumerate(rows):
-            if i < len(old) and old[i] == row:
-                continue
-            sheet_row = i + 2  # 1행은 머리글
-            for start, values in tab_layout(tab, row):
-                first = ord(start) - 65
-                patches.append({"tab": tab, "range": f"'{tab}'!{start}{sheet_row}:{col_letter(first + len(values) - 1)}{sheet_row}", "values": [values]})
-    # 인접 행 병합은 하지 않는다(연속 행이 많으면 build 전체 쓰기를 권장).
-    print(json.dumps({"changed_rows": len(patches), "patches": patches[: args.limit]}, ensure_ascii=False))
+        tab_patches, rows_added = cell_patches(tab, rows, state.get(tab, []))
+        patches += tab_patches
+        if rows_added:
+            new_rows.append({"tab": tab, "rows": rows_added, "formula_columns": FORMULA_COLUMNS.get(tab, "")})
+    shown = patches[: args.limit] if args.limit else patches
+    print(json.dumps({"spreadsheet_id": (config.get("gsheet") or {}).get("spreadsheet_id"), "patch_count": len(patches),
+                      "patches": shown, "new_rows": new_rows}, ensure_ascii=False))
     return 0
 
 
@@ -199,7 +261,7 @@ def main() -> int:
     sub = parser.add_subparsers(dest="cmd", required=True)
     sub.add_parser("build").set_defaults(func=command_build)
     d = sub.add_parser("diff")
-    d.add_argument("--limit", type=int, default=60, help="출력할 최대 patch 수")
+    d.add_argument("--limit", type=int, default=0, help="출력할 최대 patch 수(0은 전부)")
     d.set_defaults(func=command_diff)
     sub.add_parser("mark-pushed").set_defaults(func=command_mark)
     args = parser.parse_args()

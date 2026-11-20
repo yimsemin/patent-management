@@ -22,11 +22,14 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 H_NUMBER_RE = re.compile(r"(?i)(?:^|[_\-\s(])h(\d+)(?=[_\-\s.)]|$)")
 
 
-def load_config() -> dict:
+def config_file_path() -> Path:
     configured_path = os.environ.get("PATENT_OPS_CONFIG")
     config_path = Path(configured_path) if configured_path else PROJECT_ROOT / "local" / "config.json"
-    if not config_path.is_absolute():
-        config_path = PROJECT_ROOT / config_path
+    return config_path if config_path.is_absolute() else PROJECT_ROOT / config_path
+
+
+def load_config() -> dict:
+    config_path = config_file_path()
     if not config_path.exists():
         raise SystemExit("설정이 없습니다. config/local.example.json을 local/config.json으로 복사해 수정하세요.")
     config = json.loads(config_path.read_text(encoding="utf-8"))
@@ -263,33 +266,47 @@ def current_ledger_path(config: dict, root: Path) -> Path:
 
 
 def next_ledger_filename(root: Path, proposed: str) -> str:
-    """Return the next collision-free root ledger name without opening XLSX files."""
+    """Return the next collision-free root ledger name without opening XLSX files.
+
+    같은 날짜 파일은 이름 끝(확장자 앞)의 `_N`으로 구분한다. 첫 파일은 번호가 없고 이후는 `_2`, `_3`이다.
+    """
     candidate = Path(proposed)
     if candidate.name != proposed or candidate.suffix.lower() != ".xlsx":
         raise SystemExit("--proposed에는 경로가 아닌 XLSX 파일명만 지정하세요.")
     date_matches = list(re.finditer(r"(?<!\d)(20\d{6})(?!\d)", candidate.stem))
     if len(date_matches) != 1:
         raise SystemExit("--proposed 파일명에는 YYYYMMDD 날짜가 정확히 하나 있어야 합니다.")
-    date_match = date_matches[0]
-    trailing = candidate.stem[date_match.end() :]
-    if re.match(r"_\d+(?:_|$)", trailing):
-        raise SystemExit("--proposed에는 날짜 뒤 차수 번호를 넣지 마세요. 다음 번호는 자동으로 정합니다.")
+    if re.search(r"_\d+$", candidate.stem):
+        raise SystemExit("--proposed 끝에 차수 번호(_N)를 넣지 마세요. 다음 번호는 자동으로 정합니다.")
 
+    date_match = date_matches[0]
     prefix = candidate.stem[: date_match.start()]
     date_token = date_match.group(1)
-    same_day = re.compile(rf"^{re.escape(prefix)}{date_token}(?:_(\d+))?(?:_|$)", re.IGNORECASE)
+    same_day = re.compile(rf"^{re.escape(prefix)}{date_token}(?!\d)(.*)$", re.IGNORECASE)
     used_sequences: list[int] = []
     for existing in root.glob("*.xlsx"):
         match = same_day.match(existing.stem)
         if match:
-            used_sequences.append(int(match.group(1)) if match.group(1) else 1)
+            tail = re.search(r"_(\d+)$", match.group(1))
+            used_sequences.append(int(tail.group(1)) if tail else 1)
     if not used_sequences:
         return candidate.name
+    return f"{candidate.stem}_{max(used_sequences) + 1}{candidate.suffix}"
 
-    next_sequence = max(used_sequences) + 1
-    stem = candidate.stem
-    numbered_stem = f"{stem[:date_match.end()]}_{next_sequence}{stem[date_match.end():]}"
-    return f"{numbered_stem}{candidate.suffix}"
+
+def use_ledger(config_path: Path, root: Path, evidence_root: Path, filename: str) -> None:
+    """검증을 마친 대장을 현재 대장으로 지정한다(설정과 스냅샷의 source_workbook)."""
+    if Path(filename).name != filename or not (root / filename).is_file():
+        raise SystemExit(f"배포 루트에 없는 대장입니다: {filename}")
+    config = json.loads(config_path.read_text(encoding="utf-8"))
+    config.setdefault("ledger", {})["current_filename"] = filename
+    config_path.write_text(json.dumps(config, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+    snapshot_path = evidence_root / "_index" / "ledger_snapshot.json"
+    if snapshot_path.is_file():
+        snapshot = json.loads(snapshot_path.read_text(encoding="utf-8"))
+        snapshot["source_workbook"] = filename
+        snapshot_path.write_text(json.dumps(snapshot, ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
+    print(f"현재 대장: {filename}")
 
 
 def load_ledger_snapshot(evidence_root: Path) -> dict:
@@ -449,6 +466,8 @@ def main() -> int:
     subparsers.add_parser("current-ledger", help="설정에 고정된 현재 대장 경로 확인")
     next_ledger_parser = subparsers.add_parser("next-ledger", help="같은 날 대장의 다음 파일명 확인")
     next_ledger_parser.add_argument("--proposed", required=True, help="차수 번호를 넣지 않은 원하는 XLSX 파일명")
+    use_ledger_parser = subparsers.add_parser("use-ledger", help="검증을 마친 대장을 현재 대장으로 지정")
+    use_ledger_parser.add_argument("filename", help="배포 루트의 대장 XLSX 파일명")
     subparsers.add_parser("rights-summary", help="엑셀을 열지 않고 현재 권리 현황 요약")
     right_parser = subparsers.add_parser("right", help="엑셀을 열지 않고 h번호·식별번호·명칭 검색")
     right_parser.add_argument("query")
@@ -466,7 +485,7 @@ def main() -> int:
     missing_parser.add_argument("--limit", type=int, default=50)
     args = parser.parse_args()
 
-    if args.command in {"current-ledger", "next-ledger", "rights-summary", "right", "missing"}:
+    if args.command in {"current-ledger", "next-ledger", "use-ledger", "rights-summary", "right", "missing"}:
         config = load_config()
         root = configured_path(config["paths"]["deployment_root"]).resolve()
         evidence_root = configured_path(config["paths"]["evidence_root"]).resolve()
@@ -474,6 +493,8 @@ def main() -> int:
             print(current_ledger_path(config, root))
         elif args.command == "next-ledger":
             print(next_ledger_filename(root, args.proposed))
+        elif args.command == "use-ledger":
+            use_ledger(config_file_path(), root, evidence_root, args.filename)
         elif args.command == "rights-summary":
             print_rights_summary(load_ledger_snapshot(evidence_root))
         elif args.command == "right":

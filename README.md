@@ -43,6 +43,7 @@
 ### 공통
 
 - 이 저장소를 열 수 있는 에이전트 환경(Claude Code 또는 Codex)
+- [uv](https://docs.astral.sh/uv/getting-started/installation/) (Python 의존성과 버전 관리)
 - 회사의 최신 특허 목록 또는 기존 관리대장
 - 최종 파일을 보관할 회사 폴더
 - 회사명과 특허권자 표기를 입력한 로컬 설정
@@ -70,7 +71,17 @@ KIPRIS 공개공보 검색은 일반적으로 로그인 없이 진행할 수 있
 
 GitHub에서 **Code → Download ZIP**을 눌러 압축을 풀거나 Git으로 복제합니다. 숨김 폴더인 `.agents`가 함께 있는지 확인합니다.
 
-### 2. 회사별 설정 만들기
+### 2. 의존성 설치
+
+저장소 폴더에서 한 번 실행합니다. `.venv`가 이 폴더 안에 만들어지며 폴더를 지우면 함께 사라집니다.
+
+```powershell
+uv sync --locked
+```
+
+이 문서의 `python scripts/…` 명령은 `uv run python scripts/…`로 실행합니다(에이전트는 알아서 처리합니다).
+
+### 3. 회사별 설정 만들기
 
 Claude Code 또는 Codex에서 이 폴더를 연 뒤 다음처럼 요청합니다.
 
@@ -92,7 +103,7 @@ python scripts/project_check.py setup
 python scripts/project_check.py setup --create-dirs
 ```
 
-### 3. 자연어로 요청하기
+### 4. 자연어로 요청하기
 
 - “우리 회사 특허 현황을 오늘 기준으로 최신화해줘.”
 - “등록된 국내 특허의 공고전문 누락분을 KIPRIS에서 받아줘.”
@@ -120,7 +131,7 @@ python scripts/project_check.py setup --create-dirs
 
 계약·인력·비용처럼 특허로에 없는 정보는 [IP 관리 범위](docs/ip-management-scope.md)를 따릅니다. 특허로 화면 주소와 조작 주의는 [특허로 화면 참조](docs/patentgo-site.md)에 있습니다.
 
-### 4. 빠른 현황 조회
+### 5. 빠른 현황 조회
 
 대장을 한 번 최신화한 뒤에는 단순 질문을 위해 XLSX와 배포 폴더를 다시 전수 조사하지 않습니다.
 

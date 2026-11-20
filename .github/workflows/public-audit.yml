@@ -13,17 +13,16 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.12"
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      - name: Install locked dependencies
+        run: uv sync --locked
       - name: Audit public repository
-        run: python scripts/project_check.py public
+        run: uv run python scripts/project_check.py public
       - name: Compile Python scripts
-        run: python -m py_compile scripts/project_check.py .agents/skills/*/scripts/*.py
-      - name: Install verifier dependencies
-        run: python -m pip install --disable-pip-version-check -r requirements.txt
+        run: uv run python -m py_compile scripts/*.py .agents/skills/*/scripts/*.py
       - name: Smoke-test verifier commands
         run: |
-          python .agents/skills/download-kipris-publications/scripts/verify_publication_pdf.py --help
-          python .agents/skills/patentgo-issue-patent-certificate/scripts/verify_patent_certificate.py --help
-          python .agents/skills/patentgo-issue-register-copy/scripts/verify_delivery.py --help
+          uv run python .agents/skills/download-kipris-publications/scripts/verify_publication_pdf.py --help
+          uv run python .agents/skills/patentgo-issue-patent-certificate/scripts/verify_patent_certificate.py --help
+          uv run python .agents/skills/patentgo-issue-register-copy/scripts/verify_delivery.py --help
+          uv run python scripts/ledger_edit.py --help
