@@ -8,7 +8,7 @@
 patches의 각 항목은 {"tab", "range", "values"}이며 시트 커넥터 update_values에 그대로 넣는다. 바뀐 셀이 있는 열은 세로로,
 같은 행 범위의 인접 열은 직사각형으로 합친다. new_rows는 수식 열을 아래로 채워야 할 새 행이다.
 spreadsheet_id는 설정 `gsheet.spreadsheet_id`(선택)다.
-값은 UTF-8 한글 그대로 출력한다(이스케이프하지 않는다). 수식 열(작업대장 AA~AE, 이력 I, 비용 J, 기한 E·G·H·I)은 다루지 않는다.
+값은 UTF-8 한글 그대로 출력한다(이스케이프하지 않는다). 수식 열(작업대장 AD~AT, 이력 I, 비용 J, 기한 E·G·H·I)은 다루지 않는다.
 """
 from __future__ import annotations
 
@@ -269,4 +269,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
     raise SystemExit(main())

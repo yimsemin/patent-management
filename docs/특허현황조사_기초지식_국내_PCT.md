@@ -1,8 +1,9 @@
 # 특허 현황 조사 자동화를 위한 기초지식 — 대한민국·PCT 중심
 
 > 작성일: 2026-08-09
-> 법령·수수료 기준일: 2026-08-09 (대한민국 표준시)
-> 최종 검증일: 2026-08-09
+> 법령·수수료 기준일: 2026-11-27 (대한민국 표준시)
+> 최종 검증일: 2026-11-27
+> 검증 범위: 법정기한, 국내·PCT 관납료와 감면, 계산 예시, 공식 링크. 5.2절의 의견제출통지 실무상 지정기간과 PCT 우선권 회복 요건, 7.2절의 ISR 수령 시점(약 16개월)·DAS 이용, 2절의 사이트별 제공 정보, 4절의 특허요건 설명은 원문과 대조하지 않았다.
 > 대상: 특허 현황을 조사·관리하는 사람과 AI
 > 범위: 대한민국 특허와 PCT 국제출원. 실용신안·디자인·상표는 원칙적으로 제외한다.
 > 주의: 이 문서는 운영 기준서이지 개별 사건에 대한 법률의견이 아니다. 실제 마감일은 통지서, 등록원부, 적용 법령과 대리인의 확인을 우선한다. 법령·수수료·환율은 변경될 수 있다.
@@ -18,7 +19,7 @@
 7. **공개 데이터만으로 회사의 전체 출원을 찾을 수 없다.** 통상 우선일 또는 출원일로부터 18개월 전인 미공개 출원, 취하되어 공개되지 않은 출원 등은 KIPRIS/PATENTSCOPE에 나타나지 않을 수 있다. 자사 전체 현황은 로그인된 특허로·ePCT 또는 대리인 사건목록과 대조해야 한다.
 8. **권리범위는 발명의 명칭이나 요약이 아니라 청구범위가 정한다.** 조사 자동화가 제목·요약만으로 동일성, 침해 또는 가치 판단을 확정해서는 안 된다.
 
-공식 근거: [특허법 제59조 — 심사청구 3년](https://www.law.go.kr/LSW/lsSideInfoP.do?docCls=jo&joBrNo=00&joNo=0059&lsiSeq=279827&urlMode=lsScJoRltInfoR), [특허법 제88조 — 존속기간](https://www.law.go.kr/LSW/lsSideInfoP.do?docCls=jo&joBrNo=00&joNo=0088&lsiSeq=279827&urlMode=lsScJoRltInfoR), [특허로 등록절차 안내](https://kporc.kipo.go.kr/smart/jsp/ka/menu/guide/main/GuideMain0202.do), [WIPO PCT 안내](https://www.wipo.int/en/web/pct-system/introduction), [PCT 제11조 — 국제출원의 효과](https://www.wipo.int/en/web/pct-system/texts/articles/a11)
+공식 근거: [특허법 제59조 — 심사청구 3년](https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%ED%8A%B9%ED%97%88%EB%B2%95/%EC%A0%9C59%EC%A1%B0), [특허법 제88조 — 존속기간](https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%ED%8A%B9%ED%97%88%EB%B2%95/%EC%A0%9C88%EC%A1%B0), [특허로 등록절차 안내](https://www.patent.go.kr/smart/jsp/ka/menu/guide/main/GuideMain0202.do), [WIPO PCT 안내](https://www.wipo.int/en/web/pct-system/introduction), [PCT 제11조 — 국제출원의 효과](https://www.wipo.int/en/web/pct-system/texts/articles/a11)
 
 ## 2. 어디에서 무엇을 확인하는가
 
@@ -28,7 +29,7 @@
 | 국내 자동화용 데이터 | [KIPRIS Plus](https://plus.kipris.or.kr/) | 공개공보, 등록공보, 통합이력, 법적상태, 기한, 등록사항, 권리자 변동 등 API·벌크 데이터를 제공한다. 이용계약, 상품별 갱신주기와 비용을 확인해야 한다. |
 | 자사 미공개 사건·통지서·납부·등록원부 | [특허로](https://www.patent.go.kr/) | 로그인 후 My특허로, 통지서, 제출결과, 수수료, 등록원부를 확인한다. 권리의 현재 소유·소멸·질권 등 중요한 등록사항은 등록원부로 최종 확인한다. |
 | 국내 법령 | [국가법령정보센터 — 특허법](https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%ED%8A%B9%ED%97%88%EB%B2%95) | 법정기간·효력·구제 규정을 확인한다. 사건의 출원일에 따라 구법이 적용될 수 있으므로 연혁도 확인한다. |
-| 국내 관납료 | [특허로 수수료정보](https://kporc.kipo.go.kr/smart/jsp/ka/menu/fee/main/FeeMain01.do) | 출원료, 심사청구료, 등록·연차료, PCT 국제출원료 및 감면을 확인한다. 납부 직전 다시 조회한다. |
+| 국내 관납료 | [특허로 수수료정보](https://www.patent.go.kr/smart/jsp/ka/menu/fee/main/FeeMain01.do) | 출원료, 심사청구료, 등록·연차료, PCT 국제출원료 및 감면을 확인한다. 납부 직전 다시 조회한다. |
 | 공개된 PCT 국제출원 | [WIPO PATENTSCOPE](https://patentscope.wipo.int/search/en/search.jsf) | WO 공개공보, 국제출원 서지, ISR·서면견해 등 공개 문서를 확인한다. 국가단계 정보는 누락·지연될 수 있어 각 국가 관청에서 재검증한다. |
 | 자사 PCT 비공개 파일·통지·마감 | [WIPO ePCT](https://pct.wipo.int/ePCT/) | 국제출원 작성·제출, 공개 전 문서, 통지, 변경, 기한 알림, 수수료 등을 관리한다. 권한이 있는 사건만 보인다. |
 | 국가별 PCT 진입기한·요건 | [WIPO 국가단계 기한표](https://www.wipo.int/en/web/pct-system/texts/time_limits), [PCT Applicant's Guide](https://pctlegal.wipo.int/eGuide/) | 국가별 30/31개월 등 기한, 번역, 대리인, 관납료, 지연구제 가능 여부를 확인한다. |
@@ -100,17 +101,19 @@
 | 특허취소신청 가능기간 | 등록공고일 후 6개월까지 | 등록공고일 | 취소신청 기간 종료. 무효심판 가능성과는 별개 | 등록 초기 6개월은 `post_grant_challenge_window` 플래그를 둘 수 있다. |
 | 법정 존속기간 만료 | 출원일 후 20년 | 국내 출원일 | 권리 만료 | 설정등록일부터 20년이 아니라는 점에 주의한다. PCT 한국단계는 국제출원일을 한국 출원일로 본다. |
 
-근거: [특허법 제55조·제56조 — 국내우선권](https://www.law.go.kr/LSW/lsSideInfoP.do?docCls=jo&joBrNo=00&joNo=0055&lsiSeq=279827&urlMode=lsScJoRltInfoR), [제64조 — 18개월 공개](https://law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1029340129), [제59조 — 심사청구](https://www.law.go.kr/LSW/lsSideInfoP.do?docCls=jo&joBrNo=00&joNo=0059&lsiSeq=279827&urlMode=lsScJoRltInfoR), [제67조의2 — 재심사](https://www.law.go.kr/LSW/lsInfoP.do?ancNo=21065&ancYd=20251001&efYd=20251001&lsiSeq=277209), [제132조의17 — 거절결정불복](https://www.law.go.kr/LSW/lsPdfPrint.do?ancYnChk=0&bylChaChk=N&efGubun=Y&efYd=20221018&joAllCheck=Y&joEfOutPutYn=on&lsiSeq=244995), [특허료 등의 징수규칙 제8조](https://www.law.go.kr/LSW/lsSideInfoP.do?docCls=jo&joBrNo=00&joNo=0008&lsiSeq=283819&urlMode=lsScJoRltInfoR), [특허법 제81조 — 추가납부](https://www.law.go.kr/LSW/lsSideInfoP.do?docCls=jo&joBrNo=00&joNo=0081&lsiSeq=279827&urlMode=lsScJoRltInfoR), [제132조의2 — 취소신청](https://www.law.go.kr/LSW/lsInfoP.do?ancYnChk=0&chrClsCd=010202&efYd=20251111&lsiSeq=279827&urlMode=lsInfoP)
+근거: [특허법 제55조·제56조 — 국내우선권](https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%ED%8A%B9%ED%97%88%EB%B2%95/%EC%A0%9C55%EC%A1%B0), [제64조 — 18개월 공개](https://law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1029340129), [제59조 — 심사청구](https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%ED%8A%B9%ED%97%88%EB%B2%95/%EC%A0%9C59%EC%A1%B0), [제67조의2 — 재심사](https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%ED%8A%B9%ED%97%88%EB%B2%95/%EC%A0%9C67%EC%A1%B0%EC%9D%982), [제132조의17 — 거절결정불복](https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%ED%8A%B9%ED%97%88%EB%B2%95/%EC%A0%9C132%EC%A1%B0%EC%9D%9817), [특허료 등의 징수규칙 제8조](https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%ED%8A%B9%ED%97%88%EB%A3%8C%EB%93%B1%EC%9D%98%EC%A7%95%EC%88%98%EA%B7%9C%EC%B9%99/%EC%A0%9C8%EC%A1%B0), [특허법 제81조 — 추가납부](https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%ED%8A%B9%ED%97%88%EB%B2%95/%EC%A0%9C81%EC%A1%B0), [제132조의2 — 취소신청](https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%ED%8A%B9%ED%97%88%EB%B2%95/%EC%A0%9C132%EC%A1%B0%EC%9D%982)
+
+**시행 예정(2027-03-16, 법률 제21955호):** 추가납부기간 또는 보전기간 안에 특허료를 내지 않아 포기·소멸된 특허출원·특허권은, 고의로 내지 않은 경우가 아니면 두 기간의 만료일 중 늦은 날부터 1년 이내에 총리령으로 정하는 금액을 내고 회복을 신청할 수 있게 된다. 시행 이후 추가납부기간 또는 보전기간이 만료되는 건부터 적용한다. 근거: [특허법 시행 2027-03-16 — 제81조의3](https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=289727&efYd=20270316)
 
 ### 5.3 기간 계산 시 주의
 
 - 법정기간은 보통 첫날을 산입하지 않고, 월·연은 달력으로 계산한다.
 - 월·연의 대응일이 없으면 그 달의 마지막 날이 된다.
-- 기간 말일이 공휴일 등에 해당하면 다음 근무일까지 연장되는 규정이 있으나, 시스템 점검·전자접수 가능시간까지 자동으로 보장하는 것은 아니다.
+- 특허에 관한 절차의 기간 말일이 공휴일(토요일·노동절 포함)이면 그 다음 날로 만료한다. 다만 시스템 점검·전자접수 가능시간까지 자동으로 보장하는 것은 아니다.
 - `발송일`, `송달일`, `수령일`, `통지서에 표시된 만료일`은 서로 다를 수 있다.
 - 자동화는 자체 산출일과 관청 표시 마감일을 모두 보관하고, 서로 다르면 사람 검토를 요청한다.
 
-근거: [특허법 제14조 기간 계산이 포함된 법령 원문](https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%ED%8A%B9%ED%97%88%EB%B2%95)
+근거: [특허법 제14조 — 기간의 계산](https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%ED%8A%B9%ED%97%88%EB%B2%95/%EC%A0%9C14%EC%A1%B0)
 
 ## 6. 권리 유지기간과 “살아 있는 권리”의 판정
 
@@ -121,7 +124,7 @@
 - 의약품 등 허가에 장기간이 걸린 제한된 발명이나 등록지연은 법정 요건 아래 존속기간 연장이 가능하다.
 - PCT로 한국에 진입한 출원은 국제출원일에 한국에 출원된 것으로 보므로, 한국 특허의 20년 기준도 원칙적으로 국제출원일이다.
 
-근거: [특허법 제88조](https://www.law.go.kr/LSW/lsSideInfoP.do?docCls=jo&joBrNo=00&joNo=0088&lsiSeq=279827&urlMode=lsScJoRltInfoR), [특허법 제199조](https://www.law.go.kr/LSW/lsLawLinkInfo.do?chrClsCd=010202&lsJoLnkSeq=900484053), [특허법 제89조 등 존속기간 연장 규정](https://www.law.go.kr/LSW/LsiJoLinkP.do?docType=&joNo=&languageType=KO&lsNm=%ED%8A%B9%ED%97%88%EB%B2%95&paras=1)
+근거: [특허법 제88조](https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%ED%8A%B9%ED%97%88%EB%B2%95/%EC%A0%9C88%EC%A1%B0), [특허법 제199조](https://www.law.go.kr/LSW/lsLawLinkInfo.do?chrClsCd=010202&lsJoLnkSeq=900484053), [특허법 제89조 등 존속기간 연장 규정](https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%ED%8A%B9%ED%97%88%EB%B2%95/%EC%A0%9C89%EC%A1%B0)
 
 ### 6.2 다음 조건을 모두 봐야 “등록·유효”라고 할 수 있다
 
@@ -162,7 +165,7 @@ PCT 국제출원은 국제출원일에 각 지정국에 정규 국내출원을 �
 - 30/31개월 이후에도 아무 조치 없이 유지되는 세계적 권리
 - 국내단계의 번역·현지대리인·심사·등록·연차료 면제
 
-근거: [WIPO PCT 출원 안내](https://www.wipo.int/en/web/pct-system/filing/file), [PCT는 출원제도라는 WIPO 설명](https://www.wipo.int/en/web/pct-system/article-7), [WIPO 국가단계 안내](https://www.wipo.int/en/web/pct-system/national-phase)
+근거: [WIPO PCT 출원 안내](https://www.wipo.int/en/web/pct-system/filing/index), [PCT FAQ — 제도 개요](https://www.wipo.int/en/web/pct-system/faqs/faqs), [WIPO 국가단계 안내](https://www.wipo.int/en/web/pct-system/national-phase)
 
 ### 7.2 PCT 주요 타임라인
 
@@ -179,7 +182,7 @@ PCT 국제출원은 국제출원일에 각 지정국에 정규 국내출원을 �
 | 약 28개월 | 국제예비특허성보고서 `IPRP Chapter II` | Demand 시 | 국가단계 진입 결정자료. 각 관청을 구속하지 않음 |
 | 통상 30 또는 31개월 | 원하는 국가·지역의 국내단계 진입 | 보호를 원하는 국가별 필수 | 국가별 기한·번역·수수료·대리인 요건을 별도 테이블로 관리 |
 
-근거: [WIPO PCT 타임라인 설명](https://www.wipo.int/en/web/pct-system/article-7), [WIPO 공식 기한 계산기](https://pct.wipo.int/ePCTExternal/pages/PctTimeline.xhtml), [PCT 규칙 17 — 우선권서류 16개월](https://www.wipo.int/en/web/pct-system/texts/rules/r17), [PCT 수수료 1개월 안내](https://www.wipo.int/en/web/pct-system/article-9), [국제공개 18개월](https://www.wipo.int/en/web/pct-system/faqs/faqs)
+근거: [PCT 규칙 46 — 제19조 보정 기한](https://www.wipo.int/en/web/pct-system/texts/rules/r46), [규칙 54의2 — Demand 기한](https://www.wipo.int/en/web/pct-system/texts/rules/r54bis), [규칙 69.2 — 국제예비심사보고서 28개월](https://www.wipo.int/en/web/pct-system/texts/rules/r69), [WIPO 공식 기한 계산기](https://pct.wipo.int/ePCTExternal/pages/PctTimeline.xhtml), [PCT 규칙 17 — 우선권서류 16개월](https://www.wipo.int/en/web/pct-system/texts/rules/r17), [PCT 규칙 15.3 — 수수료 1개월](https://www.wipo.int/en/web/pct-system/texts/rules/r15), [국제공개 18개월](https://www.wipo.int/en/web/pct-system/faqs/faqs)
 
 ### 7.3 PCT “효력기간”을 정확히 표현하는 법
 
@@ -204,13 +207,13 @@ PCT 국제출원은 국제출원일에 각 지정국에 정규 국내출원을 �
 
 ## 8. 지출되어야 하는 비용
 
-아래 금액은 **관납료 중심**이며 2026-08-09 기준이다. 변리사 보수, 선행기술조사, 명세서·도면 작성, 번역, 해외 현지대리인, 의견제출·심판 비용은 별도다.
+아래 금액은 **관납료 중심**이며 2026-11-27 기준이다. 변리사 보수, 선행기술조사, 명세서·도면 작성, 번역, 해외 현지대리인, 의견제출·심판 비용은 별도다.
 
 ### 8.1 대한민국 국내 특허 관납료
 
 | 단계 | 관납료 산식 |
 |---|---:|
-| 전자출원, 국어 | 46,000원 |
+| 전자출원, 국어 | 46,000원. 명세서·도면·요약서를 지식재산처가 제공하지 않은 소프트웨어로 작성해 제출하면 56,000원(임시 명세서 제출은 제외) |
 | 전자출원, 영어 | 73,000원 |
 | 서면출원, 국어 | 66,000원 + 명세서·도면·요약서 합계 20면 초과분 1면당 1,000원 |
 | 심사청구 | 166,000원 + 청구항 1항마다 51,000원 |
@@ -229,11 +232,11 @@ PCT 국제출원은 국제출원일에 각 지정국에 정규 국내출원을 �
 - 전자등록증을 선택한 신규 설정등록은 현재 안내상 2029-12-31까지 설정등록료에서 최대 10,000원을 차감한다.
 - 개인·중소기업·공공연구기관 등은 조건에 따라 면제·감면이 가능하다. 감면은 출원인의 명칭이나 법인 규모만으로 추정하지 말고 아래 기준과 증명서류를 확인한다.
 
-공식표: [특허로 수수료정보](https://kporc.kipo.go.kr/smart/jsp/ka/menu/fee/main/FeeMain01.do), [특허료 등의 징수규칙 별표 1](https://www.law.go.kr/LSW/flDownload.do?bylClsCd=110201&flSeq=140032169&gubun=)
+공식표: [특허로 수수료정보](https://www.patent.go.kr/smart/jsp/ka/menu/fee/main/FeeMain01.do), [특허료 등의 징수규칙 별표 1](https://www.law.go.kr/LSW/flDownload.do?bylClsCd=110201&flSeq=161936831&gubun=)
 
 #### 중소기업 및 조건부 감면
 
-2026-08-09 현재 대한민국 특허 관납료에는 중소기업 감면이 있다. **중소기업이라는 이유만으로 모든 비용이 같은 비율로 자동 감면되는 것은 아니며**, 절차·연차·증빙·한시 제도의 종료일을 각각 확인해야 한다.
+2026-11-27 현재 대한민국 특허 관납료에는 중소기업 감면이 있다. **중소기업이라는 이유만으로 모든 비용이 같은 비율로 자동 감면되는 것은 아니며**, 절차·연차·증빙·한시 제도의 종료일을 각각 확인해야 한다.
 
 | 대상 절차 | 감면율 | 핵심 요건과 적용 범위 |
 |---|---:|---|
@@ -243,7 +246,7 @@ PCT 국제출원은 국제출원일에 각 지정국에 정규 국내출원을 �
 | 사업 개시일부터 3년 이내에 한 특허출원의 우선심사 신청료 | 70% | 중소기업, 연간 10건 한도. **2027-12-31까지 우선심사를 신청하는 경우**에 적용한다. 사업 개시 전의 출원도 규정상 포함될 수 있다. |
 | 중소기업과 비중소기업이 계약에 따라 수행한 공동연구 결과물의 출원료·심사청구료·최초 3년분 특허료 | 50% | 계약에 따른 공동연구와 결과물의 공동출원·공동절차임을 증명해야 한다. 단순 공동출원이라는 이유만으로 적용하지 않는다. |
 
-공식 근거: [특허료 등의 징수규칙 별표 5 — 상시 감면](https://www.law.go.kr/LSW/flDownload.do?bylClsCd=110201&flSeq=157343787), [별표 6 — 한시 감면](https://www.law.go.kr/LSW/flDownload.do?bylClsCd=110201&flSeq=161936905&gubun=), [특허로 수수료정보](https://kporc.kipo.go.kr/smart/jsp/ka/menu/fee/main/FeeMain01.do)
+공식 근거: [특허료 등의 징수규칙 별표 5 — 상시 감면](https://www.law.go.kr/LSW/flDownload.do?bylClsCd=110201&flSeq=161936857&gubun=), [별표 6 — 한시 감면](https://www.law.go.kr/LSW/flDownload.do?bylClsCd=110201&flSeq=161936905&gubun=), [특허로 수수료정보](https://www.patent.go.kr/smart/jsp/ka/menu/fee/main/FeeMain01.do)
 
 감면 적용 시 주의사항:
 
@@ -252,7 +255,7 @@ PCT 국제출원은 국제출원일에 각 지정국에 정규 국내출원을 �
 - 공동출원·공동권리는 **모든 공동출원인 또는 공동권리자가 해당 비용의 면제·감면 대상일 때만** 각자의 감면율을 평균한 평균감면율을 적용한다. 계산 중 소수점은 올림 처리한다.
 - 감면은 출원서·심사청구서·특허료 납부서 등 해당 절차에서 감면 사유를 표시하고 필요한 증빙을 갖추어 적용받는 방식으로 관리한다. 시스템이 알아서 항상 최저 금액을 부과한다고 가정하지 않는다.
 - 정상납부기간을 넘긴 추가납부·권리회복 단계, 수년분 일괄납부, 여러 감면 사유가 겹치는 경우에는 단순히 할인율을 더하지 말고 특허로에서 산출된 고지액을 최종값으로 사용한다.
-- 중소기업 요건을 벗어난 뒤 일정 기간 중소기업으로 보는 법정 유예가 적용될 수 있지만, 제외사유와 관계기업 조건이 있으므로 자동으로 3년 유예라고 판정하지 않는다.
+- 규모 확대 등으로 중소기업에 해당하지 않게 되면 그 사유가 발생한 연도의 다음 연도부터 5년간 중소기업으로 본다. 다만 중소기업 외의 기업과 합병하는 등 제외사유가 있으므로 5년 유예를 자동으로 판정하지 않는다. 근거: [중소기업기본법 제2조제3항](https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EC%A4%91%EC%86%8C%EA%B8%B0%EC%97%85%EA%B8%B0%EB%B3%B8%EB%B2%95/%EC%A0%9C2%EC%A1%B0)
 
 자동화에는 최소한 다음 정보를 별도 저장한다.
 
@@ -297,30 +300,31 @@ discount_source
 
 ### 8.2 PCT 국제단계 관납료 — 한국 지식재산처를 수리관청으로 하는 예
 
-| 비용 | 2026-08-09 기준 |
+| 비용 | 2026-11-27 기준 |
 |---|---:|
 | 송달료 | 45,000원 |
 | 국제출원료 | 30매까지 1,330 CHF |
 | 30매 초과료 | 초과 1매당 15 CHF |
 | 국제조사료 — 한국지식재산처, 한국어 | 450,000원 |
 | 국제조사료 — 한국지식재산처, 영어 | 1,200,000원 |
-| 선택적 국제예비심사 — 한국 | 심사료 450,000원 + 취급료 377,000원 = 827,000원 |
+| 선택적 국제예비심사 — 한국 | 심사료 450,000원 + 취급료 349,000원(2026-11-01 시행) = 799,000원 |
 
-국제출원료는 전자출원 형식에 따른 감액이 있을 수 있고, CHF 환산액·취급료·다른 국제조사기관의 조사료는 변동될 수 있다. **대한민국 중소기업이라는 사실만으로 PCT 국제단계 수수료가 일괄 감면되는 것은 아니다.** WIPO의 국제출원료 90% 감면은 신청인의 국적·거주지와 국가별 소득·출원 건수 등 별도 기준에 따른 제도이며, 중소기업 여부와는 다른 기준이다. 국제단계에는 연차료가 없고, 이후 국가별 국내단계 비용이 발생한다.
+출원서·명세서·청구범위·요약서를 문자코드 형식의 전자문서로 제출하면 국제출원료가 300 CHF 감액된다. 출원서가 문자코드 형식이 아닌 전자출원의 감액은 WIPO 대한민국 국가편에 100 CHF로 표시되어 있다. CHF 환산액·취급료·다른 국제조사기관의 조사료는 변동될 수 있다. **대한민국 중소기업이라는 사실만으로 PCT 국제단계 수수료가 일괄 감면되는 것은 아니다.** WIPO의 국제출원료 90% 감면은 신청인의 국적·거주지와 국가별 소득·출원 건수 등 별도 기준에 따른 제도이며, 중소기업 여부와는 다른 기준이며, 대한민국은 현행 대상국 목록(2025-01-07 이후 적용)에 없다. 국제단계에는 연차료가 없고, 이후 국가별 국내단계 비용이 발생한다.
 
-한국어로 출원하고 한국지식재산처를 ISA로 선택한 단순 기본합계는 **495,000원 + 1,330 CHF**이며, 30매 초과료와 전자출원 감액 전 금액이다. 국제예비심사까지 한국에 청구하면 여기에 827,000원을 더한다.
+한국어로 출원하고 한국지식재산처를 ISA로 선택한 단순 기본합계는 **495,000원 + 1,330 CHF**이며, 30매 초과료와 전자출원 감액 전 금액이다. 문자코드 형식 전자출원의 감액(300 CHF)을 적용하면 **495,000원 + 1,030 CHF**다. 국제예비심사까지 한국에 청구하면 여기에 799,000원을 더한다.
 
-공식표: [특허로 PCT 국제출원 수수료](https://kporc.kipo.go.kr/smart/jsp/ka/menu/fee/main/FeeMain01.do), [WIPO PCT Fees](https://www.wipo.int/en/web/pct-system/fees/index)
+공식표: [특허로 PCT 국제출원 수수료](https://www.patent.go.kr/smart/jsp/ka/menu/fee/main/FeeMain01.do), [지식재산처 PCT 국제출원 수수료](https://www.kipo.go.kr/ko/kpoContentView.do?menuCd=SCD0200145), [WIPO PCT Fees](https://www.wipo.int/en/web/pct-system/fees/index), [PCT Fee Tables](https://www.wipo.int/documents/d/pct-system/docs-en-fees.pdf), [90% 감면 대상](https://www.wipo.int/documents/d/pct-system/docs-en-fee-reduction.pdf), [특허료 등의 징수규칙 제10조](https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%ED%8A%B9%ED%97%88%EB%A3%8C%EB%93%B1%EC%9D%98%EC%A7%95%EC%88%98%EA%B7%9C%EC%B9%99/%EC%A0%9C10%EC%A1%B0)
 
 ### 8.3 PCT 한국 국내단계 비용
 
 - 국내단계 전자 국어번역문 제출에 따른 국가수수료: 46,000원
 - 심사청구: 166,000원 + 청구항당 51,000원
+- 국제특허출원의 심사청구료 감면: 지식재산처가 작성한 국제조사보고서 또는 국제예비심사보고서가 있으면 70%, 지식재산처장이 고시한 외국 특허기관의 국제조사보고서를 첨부해 심사청구한 경우 10%. 다른 감면 사유와 겹치면 특허로에서 산출된 고지액을 최종값으로 사용한다.
 - 이후 설정등록료·연차료: 국내출원과 동일한 표
 - PCT 국제출원이 대한민국 국내단계에 진입한 뒤에는 국내출원의 중소기업 감면 규칙을 동일하게 검토한다. 국제단계에서 감면받지 못했더라도 국내단계의 출원료·심사청구료·특허료는 별도로 감면대상이 될 수 있다.
 - 별도 민간비용: 국어 번역, 한국대리인, 보정·의견서 대응 등
 
-공식 근거: [WIPO 대한민국 국가편 수수료표](https://pctlegal.wipo.int/eGuide/view-doc.xhtml?doc-code=KR&doc-lang=en&doc-type=annex)
+공식 근거: [WIPO 대한민국 국가편 수수료표](https://pctlegal.wipo.int/eGuide/view-doc.xhtml?doc-code=KR&doc-lang=en&doc-type=annex), [특허료 등의 징수규칙 제10조제5항](https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%ED%8A%B9%ED%97%88%EB%A3%8C%EB%93%B1%EC%9D%98%EC%A7%95%EC%88%98%EA%B7%9C%EC%B9%99/%EC%A0%9C10%EC%A1%B0)
 
 ### 8.4 실제 예산에서 빠뜨리기 쉬운 민간비용
 
@@ -482,8 +486,8 @@ national_phase_entries[] {
 - [KIPRIS 검색 도움말 — 특허](https://www.kipris.or.kr/khome/board/help/searchByRights.do?tab=patent)
 - [KIPRIS Plus](https://plus.kipris.or.kr/)
 - [특허로](https://www.patent.go.kr/)
-- [특허로 수수료정보](https://kporc.kipo.go.kr/smart/jsp/ka/menu/fee/main/FeeMain01.do)
-- [특허로 등록절차 안내](https://kporc.kipo.go.kr/smart/jsp/ka/menu/guide/main/GuideMain0202.do)
+- [특허로 수수료정보](https://www.patent.go.kr/smart/jsp/ka/menu/fee/main/FeeMain01.do)
+- [특허로 등록절차 안내](https://www.patent.go.kr/smart/jsp/ka/menu/guide/main/GuideMain0202.do)
 - [국가법령정보센터 — 특허법](https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%ED%8A%B9%ED%97%88%EB%B2%95)
 - [WIPO PCT 개요](https://www.wipo.int/en/web/pct-system/introduction)
 - [PATENTSCOPE](https://patentscope.wipo.int/search/en/search.jsf)

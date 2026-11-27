@@ -23,6 +23,7 @@ jobs:
       - name: Smoke-test verifier commands
         run: |
           uv run python .agents/skills/download-kipris-publications/scripts/verify_publication_pdf.py --help
+          uv run python .agents/skills/patentgo-issue-application-certificate/scripts/verify_application_certificate.py --help
           uv run python .agents/skills/patentgo-issue-patent-certificate/scripts/verify_patent_certificate.py --help
           uv run python .agents/skills/patentgo-issue-register-copy/scripts/verify_delivery.py --help
           uv run python scripts/ledger_edit.py --help

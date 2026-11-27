@@ -43,7 +43,6 @@ def portal_status(text: str) -> str | None:
 
 def main() -> int:
     sys.stdin.reconfigure(encoding="utf-8")
-    sys.stdout.reconfigure(encoding="utf-8")
     if not SNAPSHOT.is_file():
         print("스냅샷이 없습니다: local/evidence/_index/ledger_snapshot.json", file=sys.stderr)
         return 1
@@ -104,4 +103,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
     raise SystemExit(main())

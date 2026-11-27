@@ -23,7 +23,7 @@ from datetime import date, datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from document_catalog import PROJECT_ROOT, configured_path, load_config, load_ledger_snapshot  # noqa: E402
+from document_catalog import configured_path, load_config, load_ledger_snapshot  # noqa: E402
 
 KEY_ENV = "KIPRIS_PLUS_API_KEY"
 # 무료 한도(월 1,000회)의 80%. 한도 초과 시 차단인지 과금인지 미확인이라 보수적으로 둔다.
@@ -142,4 +142,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
     raise SystemExit(main())

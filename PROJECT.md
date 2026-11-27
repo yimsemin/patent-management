@@ -54,11 +54,12 @@
 - `AGENTS.md`: 설정, 공개·비공개 경계, 파일명, 재시도, 사용자 인계
 - 각 `SKILL.md`: 작업 선택과 최소 실행 흐름
 - 각 `references/`: 사이트별 경로·필드·확인된 실패
-- 각 `scripts/`: PDF·ZIP 결정적 검증
+- 스킬 폴더의 `scripts/`: 받은 PDF·ZIP의 결정적 검증과 시트 반영 행 생성
+- 루트 `scripts/`: 설정·공개 점검, 문서 색인·점검, 대장 편집·대조, 기한 계산, 외부 조회
 - `local/config.json`: 회사명, 권리자 확인어, 특허고객번호, 배포 경로
 - `local/evidence/`: 공식 원본과 검증 기록
 - `docs/`: 공개 가능한 일반 지식과 기준일이 명시된 참고자료. 특허로 화면 참조·IP 관리 범위·해외 조회 포함, 회사 사건 식별번호는 넣지 않음
-- `scripts/document_catalog.py`: 빠른 조회와 파일명 결정(사용 예시는 `README.md`)
+- `scripts/document_catalog.py`의 사용 예시는 `README.md`
 
 이 문서는 구조와 작업 라우터만 유지하고 세부 운영 정책을 복제하지 않는다.
 

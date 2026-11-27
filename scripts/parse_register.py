@@ -84,7 +84,7 @@ def latest_files(folder: Path) -> dict[int, tuple[str, Path]]:
         m = NAME_RE.match(path.name)
         if not m:
             continue
-        h, ident, ymd = int(m.group(1)), m.group(2), m.group(3)
+        h, ymd = int(m.group(1)), m.group(3)
         if h not in latest or ymd > latest[h][0]:
             latest[h] = (ymd, path)
     return latest
@@ -119,4 +119,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
     raise SystemExit(main())
