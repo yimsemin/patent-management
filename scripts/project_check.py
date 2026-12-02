@@ -142,11 +142,14 @@ def setup(create_dirs: bool) -> int:
 
 
 def public_files() -> list[Path]:
-    result = []
-    for path in ROOT.rglob("*"):
-        if path.is_file() and not any(part in IGNORED for part in path.relative_to(ROOT).parts):
-            result.append(path)
-    return result
+    files = []
+    for folder, subdirs, names in ROOT.walk():
+        subdirs[:] = [name for name in subdirs if name not in IGNORED]
+        for name in names:
+            path = folder / name
+            if name not in IGNORED and path.is_file():
+                files.append(path)
+    return files
 
 
 def read_text(path: Path) -> str | None:

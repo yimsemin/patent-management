@@ -27,3 +27,5 @@ jobs:
           uv run python .agents/skills/patentgo-issue-patent-certificate/scripts/verify_patent_certificate.py --help
           uv run python .agents/skills/patentgo-issue-register-copy/scripts/verify_delivery.py --help
           uv run python scripts/ledger_edit.py --help
+      - name: Verify synthetic PDF and ledger fixtures
+        run: uv run --locked python -X utf8 -m unittest discover -s tests -v

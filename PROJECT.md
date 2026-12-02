@@ -22,6 +22,7 @@
 ├─ scripts/procedure_deadlines.py  권리별 우선일·패밀리 ID·다음 절차 기한 계산(입력: _index/priority_procedure.json)
 ├─ scripts/kipris_plus.py          KIPRIS Plus Open API 호출기(예산·캐시, 개발 중: docs/KIPRIS_Plus_개발_인계.md)
 ├─ scripts/foreign_lookup.py       해외 권리 번호별 Google Patents 조회(서지·패밀리·법적 이벤트, 캐시·간격·중단 규칙)
+├─ tests/                          합성 PDF·스냅샷·통합문서를 사용하는 회귀 테스트
 ├─ pyproject.toml · uv.lock        의존성(pypdf, openpyxl)과 잠금. `.python-version`이 Python 버전
 ├─ local/                          회사 설정·증빙·사내 참고자료, Git 제외
 ├─ LICENSE                         MIT 라이선스
@@ -59,15 +60,8 @@
 - `local/config.json`: 회사명, 권리자 확인어, 특허고객번호, 배포 경로
 - `local/evidence/`: 공식 원본과 검증 기록
 - `docs/`: 공개 가능한 일반 지식과 기준일이 명시된 참고자료. 특허로 화면 참조·IP 관리 범위·해외 조회 포함, 회사 사건 식별번호는 넣지 않음
-- `scripts/document_catalog.py`의 사용 예시는 `README.md`
-
-이 문서는 구조와 작업 라우터만 유지하고 세부 운영 정책을 복제하지 않는다.
-
-사이트 변경은 해당 참고문서, 공통 정책 변경은 `AGENTS.md`, 회사 변경은 로컬 설정만 수정한다. 다른 문서의 요약과 정책이 다르면 `AGENTS.md`를 정본으로 삼는다.
-
-로컬 작업은 라우터의 첫 번째 스킬에서 끝내고, 실제 공식 상태나 새 문서가 필요한 경우에만 외부 스킬로 전환한다.
-
-웹사이트·브라우저·보안 프로그램의 화면과 정책은 외부 의존성이므로 지속 동작을 보장하지 않는다. 실제 화면이 문서와 다르면 자동화를 중단하고 최신 공식자료와 사용자 확인을 우선한다.
+- 제공 범위와 남은 일은 [로드맵](docs/roadmap.md), 재현 방법과 확인 결과는 [검증표](docs/verification.md)
+- 명령 사용 예시는 [README](README.md)
 
 ## 범위 밖
 

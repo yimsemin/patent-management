@@ -10,21 +10,9 @@
 
 실제 화면이나 공식 안내가 저장소의 절차와 다르면 자동화를 중단하고 최신 공식자료와 사용자 확인을 우선해야 합니다. 자동 검증을 통과했더라도 권리 상태, 법정기한, 수수료, 신청·제출 결과와 최종 파일의 적합성은 사용자 또는 담당 전문가가 확인해야 합니다. 이 소프트웨어는 MIT 라이선스에 따라 별도의 보증 없이 제공됩니다.
 
-## 할 수 있는 일
+## 제공 기능
 
-| 작업 | 결과 |
-|---|---|
-| 특허 현황 최신화 | 국내 출원·등록·소멸·거절·취하·PCT, 상표 조회를 조정한 새 관리대장(상표 대장 반영은 미구현) |
-| 마감기한 점검 | 특허로 나의 할일의 연차등록·갱신·심사청구 등 마감 대상을 읽고 대장과 대조(읽기 전용) |
-| 공개 특허본문 수집 | 등록특허의 공고전문, 공개출원의 공개전문 PDF |
-| 등록원부 발급 보조 | 특허로 교부신청, 수령 ZIP/PDF 검증, 발급일별 보관 |
-| 특허증·상표등록증 발급 보조 | 특허로 전자등록증 신청, 수신함 다운로드(공인인증서 한 번 더 필요), PDF 내용·해시 검증 |
-| 출원사실증명 발급 보조 | 미등록 국내·PCT 출원의 출원증 신청, PDF 검증·정리 |
-| 기존 문서 정리 | 최신 대장의 h번호와 식별번호에 맞춘 표준 파일명과 폴더 |
-| 문서·원부 전수 점검 | 파일명·식별번호·문서 유형·중복 점검, 등록원부의 연차료 이력·존속기간·청구항·권리 이전·미반영 접수 파싱 |
-| 구글 시트 반영 | 로컬 증빙의 권리 현황을 구글 시트에 변경분만 반영(`sync-ledger-to-gsheet`) |
-| 해외 권리 보조 조회 | 대장의 해외·PCT 번호를 Google Patents에서 조회해 서지·패밀리·법적 이벤트를 수집(비공식 추정, `research-foreign-patents`) |
-| 공개 전 검사 | 회사명, 사용자 절대경로, 인증서·Office·PDF·ZIP 같은 위험 파일 탐지 |
+특허 현황 갱신, 마감 점검, 공식 문서 확보, 대장·증빙 관리의 지원 범위와 남은 일은 [로드맵 기능표](docs/roadmap.md#기능표)에서 확인할 수 있습니다.
 
 ## 할 수 없는 일
 
@@ -61,7 +49,7 @@
 - 회사 사건에 접근할 수 있는 특허로 계정·인증서
 - 특허로가 공식 제공하는 보안·문서출력 프로그램
 
-확장 프로그램은 특허로에 로그인할 Chrome 프로필에서 활성화합니다. 설치 절차는 각 도구의 공식 안내를 확인하세요(Codex: [Chrome 확장 프로그램 안내](https://learn.chatgpt.com/docs/chrome-extension)). Claude in Chrome으로 현황 조회, 등록원부 사본 발급, 전자등록증 신청까지 확인했고 권리별 지원 상태는 아래 표에 있습니다. 전자등록증 PDF를 내려받을 때는 공인인증서 로그인이 한 번 더 필요하며 이 단계는 사용자가 직접 처리합니다.
+확장 프로그램은 특허로에 로그인할 Chrome 프로필에서 활성화합니다. 전자등록증 PDF를 내려받을 때는 사용자가 공인인증서 로그인을 한 번 더 합니다. [Codex Chrome 확장 프로그램 안내](https://learn.chatgpt.com/docs/chrome-extension)
 
 KIPRIS 공개공보 검색은 일반적으로 로그인 없이 진행할 수 있습니다.
 
@@ -79,8 +67,6 @@ GitHub에서 **Code → Download ZIP**을 눌러 압축을 풀거나 Git으로 �
 uv sync --locked
 ```
 
-이 문서의 `python scripts/…` 명령은 `uv run python scripts/…`로 실행합니다(에이전트는 알아서 처리합니다).
-
 ### 3. 회사별 설정 만들기
 
 Claude Code 또는 Codex에서 이 폴더를 연 뒤 다음처럼 요청합니다.
@@ -94,13 +80,13 @@ Claude Code 또는 Codex에서 이 폴더를 연 뒤 다음처럼 요청합니�
 설정 확인:
 
 ```powershell
-python scripts/project_check.py setup
+uv run python scripts/project_check.py setup
 ```
 
 필요한 로컬·배포 폴더까지 만들기:
 
 ```powershell
-python scripts/project_check.py setup --create-dirs
+uv run python scripts/project_check.py setup --create-dirs
 ```
 
 ### 4. 자연어로 요청하기
@@ -119,16 +105,6 @@ python scripts/project_check.py setup --create-dirs
 
 신청·제출·수수료가 있는 동작은 최종 버튼을 누르기 전에 에이전트가 대상과 조건을 다시 확인합니다. 요청 문장에 "수수료가 0원이면 신청 클릭까지 해도 돼"를 넣으면 무료 발급은 한 번에 진행됩니다(그 대화에서만 유효). 에이전트 도구가 `신청` 클릭을 거부하면 입력을 채운 상태에서 사용자가 직접 클릭합니다.
 
-### 권리 종류별 지원 상태
-
-| 권리 | 현황 조회 | 마감 점검 | 문서 발급 |
-|---|---|---|---|
-| 특허 | 검증됨 | 검증됨 | 전자등록증(특허증)·등록원부 사본 무료 발급·저장 검증됨 |
-| 실용신안 | 특허와 같은 화면, 미검증 | 미검증 | 미검증 |
-| 디자인 | 화면 확인, 보유 건 없어 미검증 | 미검증 | 미검증 |
-| 상표 | 조회 검증됨, 대장 반영 미구현 | 갱신 대상은 미검증 | 상표등록증 전자등록증 신청·수신함 도착·다운로드·검증 확인(공인인증서 비밀번호는 사용자 입력) |
-| 해외(US·EP·JP·CN) | [보조 조회만](docs/foreign-rights.md) | 미제공 | 미제공 |
-
 계약·인력·비용처럼 특허로에 없는 정보는 [IP 관리 범위](docs/ip-management-scope.md)를 따릅니다. 특허로 화면 주소와 조작 주의는 [특허로 화면 참조](docs/patentgo-site.md)에 있습니다.
 
 ### 5. 빠른 현황 조회
@@ -136,20 +112,20 @@ python scripts/project_check.py setup --create-dirs
 대장을 한 번 최신화한 뒤에는 단순 질문을 위해 XLSX와 배포 폴더를 다시 전수 조사하지 않습니다.
 
 ```powershell
-python scripts/document_catalog.py current-ledger
-python scripts/document_catalog.py rights-summary
-python scripts/document_catalog.py right h12
-python scripts/document_catalog.py missing
-python scripts/document_catalog.py missing --kind 등록원부 --country KR --status 등록
-python scripts/document_catalog.py find h12
-python scripts/document_catalog.py next-ledger --proposed "회사명_특허리스트_20260817_agent.xlsx"
-python scripts/audit_documents.py
-python scripts/parse_register.py
+uv run python scripts/document_catalog.py current-ledger
+uv run python scripts/document_catalog.py rights-summary
+uv run python scripts/document_catalog.py right h12
+uv run python scripts/document_catalog.py missing
+uv run python scripts/document_catalog.py missing --kind 등록원부 --country KR --status 등록
+uv run python scripts/document_catalog.py find h12
+uv run python scripts/document_catalog.py next-ledger --proposed "회사명_특허리스트_20260817_agent.xlsx"
+uv run python scripts/audit_documents.py
+uv run python scripts/parse_register.py
 ```
 
 문서 `find`와 `summary`는 현재 대장이 아닌 루트 XLSX를 기본 제외하며, 과거 대장까지 필요한 경우에만 `--include-history`를 추가합니다. `next-ledger`는 XLSX를 열지 않고 다음 파일명을 출력합니다.
 
-보관, 파일명, 대장 시트와 검증 방식의 정책 정본은 [`AGENTS.md`](AGENTS.md)입니다. 이 안내와 정책이 다르면 `AGENTS.md`를 따르며, 세부 정책은 이 문서에 중복해서 관리하지 않습니다.
+보관, 파일명, 대장 시트와 검증 기준은 [`AGENTS.md`](AGENTS.md)에 있습니다.
 
 ## 저장 위치
 
@@ -165,7 +141,7 @@ python scripts/parse_register.py
 ## GitHub에 올리기 전 확인
 
 ```powershell
-python scripts/project_check.py public
+uv run python scripts/project_check.py public
 ```
 
 검사는 `local/`의 Git 추적 여부, 설정에 등록된 회사명·식별어, 개인 절대경로, PDF·Office·ZIP·인증서 파일, 스킬 구조와 내부 링크를 확인합니다.
@@ -186,9 +162,7 @@ python scripts/project_check.py public
 
 ## 저장소 관리자에게
 
-- 회사별 데이터는 예시로도 커밋하지 않습니다.
-- 공개 전 감사 작업은 `.github/workflows/public-audit.yml`에서도 실행됩니다.
-- 법령·수수료·사이트 화면은 바뀔 수 있으므로 참고문서의 확인일과 실제 화면을 함께 검토합니다.
+로컬 검증 명령과 기능별 확인 조건·결과는 [검증표](docs/verification.md)에 있습니다.
 
 ## 라이선스
 

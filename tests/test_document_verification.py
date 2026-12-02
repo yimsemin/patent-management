@@ -1,0 +1,111 @@
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+from openpyxl import Workbook, load_workbook
+from pypdf import PdfWriter
+from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
+
+
+ROOT = Path(__file__).resolve().parents[1]
+VERIFY_PUBLICATION = (
+    ROOT / ".agents/skills/download-kipris-publications/scripts/verify_publication_pdf.py"
+)
+
+
+def write_pdf(path, text):
+    """Write a one-page fixture with a character map for PDF text extraction."""
+    writer = PdfWriter()
+    page = writer.add_blank_page(width=300, height=300)
+    character_map = DecodedStreamObject()
+    mappings = "\n".join(f"<{index:02X}> <{ord(char):04X}>" for index, char in enumerate(text, 1))
+    character_map.set_data(
+        f"1 begincodespacerange\n<00> <FF>\nendcodespacerange\n"
+        f"{len(text)} beginbfchar\n{mappings}\nendbfchar\n".encode("ascii")
+    )
+    font = DictionaryObject({
+        NameObject("/Type"): NameObject("/Font"),
+        NameObject("/Subtype"): NameObject("/Type1"),
+        NameObject("/BaseFont"): NameObject("/Helvetica"),
+        NameObject("/ToUnicode"): character_map,
+    })
+    page[NameObject("/Resources")] = DictionaryObject({
+        NameObject("/Font"): DictionaryObject({NameObject("/F1"): font}),
+    })
+    content = DecodedStreamObject()
+    codes = bytes(range(1, len(text) + 1)).hex()
+    content.set_data(f"BT /F1 12 Tf 10 250 Td <{codes}> Tj ET".encode("ascii"))
+    page[NameObject("/Contents")] = content
+    writer.write(path)
+
+
+class DocumentVerificationTests(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name)
+
+    def verify_publication(self, document, number, kind="application", *extra):
+        result = subprocess.run(
+            [sys.executable, str(VERIFY_PUBLICATION), "--pdf", str(document),
+             "--expected-kind", kind, "--application-number", number, *extra],
+            capture_output=True, text=True, encoding="utf-8", check=False,
+        )
+        return result.returncode, json.loads(result.stdout)
+
+    def test_publication_requires_matching_kind_and_number(self):
+        document = self.root / "publication.pdf"
+        write_pdf(document, "공개특허공보 10-2099-0000001")
+
+        code, result = self.verify_publication(document, "10-2099-0000001")
+        self.assertEqual(code, 0, result)
+        self.assertTrue(result["ok"])
+
+        code, result = self.verify_publication(document, "10-2099-0000002")
+        self.assertEqual(code, 2)
+        self.assertTrue(any("application number not found" in error for error in result["errors"]))
+
+        code, result = self.verify_publication(
+            document, "10-2099-0000001", "grant", "--registration-number", "10-0000001"
+        )
+        self.assertEqual(code, 2)
+        self.assertTrue(any("등록특허공보 marker not found" in error for error in result["errors"]))
+
+    def test_ledger_update_checks_guard_and_preserves_source(self):
+        source = self.root / "ledger.xlsx"
+        workbook = Workbook()
+        sheet = workbook.active
+        sheet.title = "권리별 작업대장"
+        sheet.append(["ID", "Value"])
+        sheet.append(["fixture-1", "before"])
+        workbook.save(source)
+        original = source.read_bytes()
+        config = self.root / "config.json"
+        config.write_text(json.dumps({
+            "configured": True,
+            "paths": {"deployment_root": str(self.root)},
+            "ledger": {"current_filename": source.name},
+        }), encoding="utf-8")
+        edits = self.root / "edits.json"
+        output = self.root / "result.xlsx"
+        env = {**os.environ, "PATENT_OPS_CONFIG": str(config)}
+        command = [sys.executable, str(ROOT / "scripts/ledger_edit.py"), str(edits), "--out", str(output)]
+
+        for expected, code in (("wrong", 1), ("before", 0)):
+            with self.subTest(expected=expected):
+                edits.write_text(json.dumps({
+                    "guards": [{"sheet": sheet.title, "cell": "B2", "expect": expected}],
+                    "writes": [{"sheet": sheet.title, "range": "B2", "values": [["after"]]}],
+                }), encoding="utf-8")
+                result = subprocess.run(command, env=env, capture_output=True, text=True, encoding="utf-8")
+                self.assertEqual(result.returncode, code, result.stderr)
+                self.assertEqual(output.is_file(), code == 0)
+                self.assertEqual(source.read_bytes(), original)
+
+        edited = load_workbook(output)
+        self.addCleanup(edited.close)
+        self.assertEqual(edited[sheet.title]["B2"].value, "after")

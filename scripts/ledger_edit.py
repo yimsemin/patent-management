@@ -76,17 +76,17 @@ def main() -> int:
     root = configured_path(config["paths"]["deployment_root"]).resolve()
     source = current_ledger_path(config, root)
     workbook = load_workbook(source)
-    original = load_workbook(source)
 
     for guard in edits.get("guards", []):
         actual = workbook[guard["sheet"]][guard["cell"]].value
         if str(actual if actual is not None else "") != str(guard["expect"]):
             raise SystemExit(f"중단: {guard['sheet']}!{guard['cell']} 값이 {actual!r}이며 기대값 {guard['expect']!r}과 다릅니다.")
-    touched = []
+    before = {}
     for write in edits.get("writes", []):
+        name = write["sheet"]
+        if name not in before:
+            before[name] = sheet_values(workbook, name)
         apply_write(workbook, write)
-        if write["sheet"] not in touched:
-            touched.append(write["sheet"])
 
     if args.out:
         out = Path(args.out).resolve()
@@ -94,8 +94,8 @@ def main() -> int:
         proposed = edits.get("proposed") or re.sub(r"_\d+(?=\.xlsx$)", "", config["ledger"]["current_filename"], flags=re.IGNORECASE)
         out = root / next_ledger_filename(root, proposed)
 
-    for name in touched:
-        count_changes(sheet_values(original, name), sheet_values(workbook, name), name)
+    for name, original_values in before.items():
+        count_changes(original_values, sheet_values(workbook, name), name)
     ledger = sheet_values(workbook, "권리별 작업대장")
     ids = [row[0] for row in ledger[1:]]
     errors = len(ERROR_TOKENS.findall(json.dumps(ledger, ensure_ascii=False, default=str)))
