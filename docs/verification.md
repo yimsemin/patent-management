@@ -12,7 +12,7 @@ uv run python scripts/project_check.py public
 uv run --locked python -X utf8 -m unittest discover -s tests -v
 ```
 
-[공개 검사 워크플로](../.github/workflows/public-audit.yml)는 `public`, Python 컴파일, CLI 도움말, 회귀 테스트를 실행한다. 포털과 문서 내용은 아래 기준으로 따로 대조한다.
+코드 변경은 로컬에서 `uv run --locked python -X utf8 -m unittest discover -s tests -v`로 검증한다. 외부 공개 전에는 `uv run python scripts/project_check.py public`을 실행한다. 포털과 문서 내용은 아래 기준으로 따로 대조한다.
 
 **이번 로컬 점검**은 2026-12-02, Windows, Python 3.14.10에서 실행했다. 합성 사례는 해당 검증 절차와 연결했다. 이전 운영 기록의 실행일·버전은 출처에 남은 경우에만 적는다.
 
