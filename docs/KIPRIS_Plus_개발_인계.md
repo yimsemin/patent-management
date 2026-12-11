@@ -4,19 +4,19 @@
 
 ## 현재 상태
 
-- 인증키 미발급: 회원가입·상품 신청이 사용자 쪽에서 진행 중이다. 키가 없어 API는 한 번도 호출하지 않았다.
 - 구현됨: [scripts/kipris_plus.py](../scripts/kipris_plus.py) (표준 라이브러리만 사용)
   - `budget` 이번 달 호출 수·남은 예산, `targets` 스냅샷의 국내 출원번호 보유 권리(조회 후보), `call <operation> k=v` 임의 호출, `bibliography <출원번호>` 서지 상세
   - 월 800회 예산 초과 시 중단, 같은 달 같은 요청은 캐시 재사용, 호출 직전에 카운터 증가
-  - 카운터·캐시 위치: `local/evidence/_index/kipris_plus/` (Git 제외)
+  - 카운터와 캐시는 설정의 `paths.evidence_root` 아래 `_index/kipris_plus/`에 저장한다.
 - 검증됨: `budget`, `targets`, 키 없을 때 중단(카운터 불변), `project_check.py public` 통과
+- 로컬 [회귀 테스트](../tests/test_kipris_plus.py)는 서로 다른 한글 검색어의 응답이 구분되고, 같은 요청은 캐시를 재사용하며, 월 예산에 도달하면 네트워크 요청이 중단됨을 확인한다. 이전 형식의 캐시 파일은 새 조회에서 재사용되지 않는다.
 - 검증 안 됨: BASE_URL 경로, 응답 파싱, 오류 코드 판별(`successYN`/`resultCode` 추정)
 
 ## 재개 절차 (키 발급 후)
 
 1. 사용자가 `KIPRIS_PLUS_API_KEY`를 환경변수로 등록한다(아래 "사용자가 해줄 일").
 2. 포털 "특허·실용 공개·등록공보" 상세의 탭(일반검색·항목별검색·서지정보·도면/전문)에서 오퍼레이션 이름·파라미터를 확인해 `kipris_plus.py`의 BASE_URL과 파라미터를 바로잡는다. 탭은 클릭 시 동적 로드되므로 브라우저에서 직접 열어 읽는다.
-3. 1건으로 시험한다: `python scripts/kipris_plus.py bibliography <출원번호>`. 응답 형식, 카운터 증가를 확인한다.
+3. `uv run python scripts/kipris_plus.py bibliography "출원번호"`에서 `출원번호`를 실제 번호로 바꿔 1건을 시험한다. 응답 형식과 카운터 증가를 확인한다.
 4. 공고전문 PDF 다운로드가 호출 수에 포함되는지 1건으로 확인한다.
 5. 응답을 파싱해 스냅샷의 상태·등록번호·공개번호와 비교하는 `compare` 명령을 추가한다. 대장·스냅샷 갱신은 `update-patent-ledger` 정책과 `AGENTS.md`를 따른다(자동 덮어쓰기 금지).
 6. 공개·공고전문 확보에는 기존 `download-kipris-publications`와 역할이 겹친다. API의 전문 경로로 대체 가능한지 판단하고, 대체하면 PROJECT.md 작업 라우터를 함께 고친다.
@@ -97,7 +97,6 @@
 
 - 오류 출력에 요청 URL을 그대로 찍으면 인증키가 노출되므로 URL을 출력하지 않는다.
 - 자사 출원인 목록 조회(항목별검색의 출원인 파라미터)는 오퍼레이션 이름을 확인한 뒤 추가한다. 이름을 추정해 호출하지 않는다(호출 낭비).
-- `targets`의 권리를 전부 한 번씩 서지 조회해도 월 예산 800회의 10% 안팎이다.
 
 ## 출처
 

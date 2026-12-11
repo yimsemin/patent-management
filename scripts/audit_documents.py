@@ -49,13 +49,13 @@ def doc_type(text: str, is_form: bool) -> str:
 
 
 def reconcile_missing(snapshot: dict, files: list[dict]) -> dict[str, list[str]]:
-    """확보된 문서종류를 스냅샷 `missing_documents`에서 뺀다(추가는 하지 않는다).
+    """점검에서 문제가 발견되지 않은 문서종류를 `missing_documents`에서 뺀다.
 
     등록·소멸 권리의 특허본문은 등록공보(공고전문)일 때만 확보로 본다.
     """
     have: dict[int, dict[str, set[str]]] = {}
     for entry in files:
-        if "h" in entry:
+        if "h" in entry and not entry["issues"]:
             have.setdefault(entry["h"], {}).setdefault(entry["kind"], set()).add(entry.get("doctype", ""))
     resolved: dict[str, list[str]] = {}
     for right in snapshot["rights"]:

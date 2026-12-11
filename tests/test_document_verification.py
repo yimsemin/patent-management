@@ -75,6 +75,53 @@ class DocumentVerificationTests(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertTrue(any("등록특허공보 marker not found" in error for error in result["errors"]))
 
+    def test_audit_only_clears_missing_documents_that_pass_checks(self):
+        evidence = self.root / "evidence"
+        index = evidence / "_index"
+        index.mkdir(parents=True)
+        register = self.root / "1. 등록원부"
+        publication = self.root / "2. 특허본문"
+        register.mkdir()
+        publication.mkdir()
+        (register / "등록원부_h1_10-0000001_261203.pdf").write_bytes(b"invalid PDF")
+        write_pdf(publication / "특허본문_h1_10-0000001.pdf", "등록특허공보 10-0000009")
+        write_pdf(publication / "특허본문_h2_10-0000009.pdf", "등록특허공보 10-0000002")
+        write_pdf(publication / "특허본문_h3_10-0000003.pdf", "등록특허공보 10-0000003")
+
+        snapshot = index / "ledger_snapshot.json"
+        snapshot.write_text(json.dumps({"rights": [
+            {"h_number": 1, "status": "등록", "registration_number": "10-0000001",
+             "missing_documents": ["등록원부", "특허본문"]},
+            {"h_number": 2, "status": "등록", "registration_number": "10-0000002",
+             "missing_documents": ["특허본문"]},
+            {"h_number": 3, "status": "등록", "registration_number": "10-0000003",
+             "missing_documents": ["특허본문"]},
+        ]}), encoding="utf-8")
+        config = self.root / "config.json"
+        config.write_text(json.dumps({
+            "configured": True,
+            "paths": {"deployment_root": str(self.root), "evidence_root": str(evidence)},
+        }), encoding="utf-8")
+        report = self.root / "audit.json"
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "scripts/audit_documents.py"), "--out", str(report)],
+            env={**os.environ, "PATENT_OPS_CONFIG": str(config)},
+            capture_output=True, text=True, encoding="utf-8", check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        findings = json.loads(report.read_text(encoding="utf-8"))["files"]
+        flagged = {entry["name"] for entry in findings if entry["issues"]}
+        self.assertEqual(flagged, {
+            "등록원부_h1_10-0000001_261203.pdf",
+            "특허본문_h1_10-0000001.pdf",
+            "특허본문_h2_10-0000009.pdf",
+        })
+        rights = json.loads(snapshot.read_text(encoding="utf-8"))["rights"]
+        self.assertEqual(
+            [right["missing_documents"] for right in rights],
+            [["등록원부", "특허본문"], ["특허본문"], []],
+        )
+
     def test_ledger_update_checks_guard_and_preserves_source(self):
         source = self.root / "ledger.xlsx"
         workbook = Workbook()

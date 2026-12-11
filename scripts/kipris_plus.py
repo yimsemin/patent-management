@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -57,8 +58,8 @@ def save_counter(folder: Path, data: dict) -> None:
 
 
 def cache_path(folder: Path, operation: str, params: dict[str, str]) -> Path:
-    slug = re.sub(r"[^0-9A-Za-z]+", "_", "_".join(f"{k}-{v}" for k, v in sorted(params.items())))[:120]
-    return folder / "cache" / f"{operation}_{slug}.xml"
+    request = json.dumps([operation, params], sort_keys=True).encode("utf-8")
+    return folder / "cache" / f"{hashlib.sha256(request).hexdigest()}.xml"
 
 
 def call(config: dict, operation: str, params: dict[str, str], refresh: bool = False) -> tuple[str, bool]:

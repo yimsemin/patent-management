@@ -5,7 +5,8 @@
   reg,<등록번호>,             등록 조회
   pct,<국제출원번호>,<상태>    PCT 조회
   due,<등록번호>,<마감기한 YYYY.MM.DD>,<금액>   연차등록대상
-식별번호는 숫자만 비교하며 등록번호의 `-00-00` 접미는 있어도 없어도 된다.
+국내 식별번호는 숫자를 비교하고 등록번호의 `-00-00` 접미는 무시한다.
+PCT 국제출원번호는 수리관청 코드를 포함하며 대소문자와 구분자는 무시한다.
 스냅샷은 설정의 `paths.evidence_root/_index/ledger_snapshot.json`에서 읽는다.
 """
 from __future__ import annotations
@@ -24,6 +25,10 @@ def digits(value: str | None) -> str:
 def reg_key(value: str | None) -> str:
     """등록번호를 `10-1234567`(포털 `10-1234567-00-00` 포함) 숫자 키로 정규화한다."""
     return digits(re.sub(r"-00-00$", "", (value or "").strip()))
+
+
+def pct_key(value: str) -> str:
+    return re.sub(r"[^A-Z0-9]", "", value.upper())
 
 
 def portal_status(text: str) -> str | None:
@@ -50,35 +55,36 @@ def main() -> int:
     rights = json.loads(snapshot_path.read_text(encoding="utf-8"))["rights"]
     by_app = {digits(r.get("application_number")): r for r in rights if r.get("application_number")}
     by_reg = {reg_key(r.get("registration_number")): r for r in rights if r.get("registration_number")}
+    pct_numbers = {pct_key(r["application_number"]) for r in rights
+                   if r["country"] == "PCT" and r.get("application_number")}
     rows = [line.strip().split(",") for line in sys.stdin if line.strip()]
     seen_app: set[str] = set()
     seen_reg: set[str] = set()
-    seen_pct: set[str] = set()
     out: list[str] = []
     for row in rows:
-        kind, ident = row[0], reg_key(row[1]) if row[0] in ("reg", "due") else digits(row[1])
+        kind, number = row[:2]
         value = row[2] if len(row) > 2 else ""
         if kind == "app":
+            ident = digits(number)
             seen_app.add(ident)
             right = by_app.get(ident)
             if right is None:
-                out.append(f"대장에 없는 출원 {row[1]} ({value})")
+                out.append(f"대장에 없는 출원 {number} ({value})")
             elif portal_status(value) and right["status"] != portal_status(value) \
                     and not (portal_status(value) == "등록" and right["status"] == "소멸"):
-                out.append(f"상태 차이 h{right['h_number']} {row[1]}: 대장 {right['status']} / 포털 {value}")
+                out.append(f"상태 차이 h{right['h_number']} {number}: 대장 {right['status']} / 포털 {value}")
         elif kind == "reg":
+            ident = reg_key(number)
             seen_reg.add(ident)
             if ident not in by_reg:
-                out.append(f"대장에 없는 등록 {row[1]}")
+                out.append(f"대장에 없는 등록 {number}")
         elif kind == "pct":
-            seen_pct.add(ident)
-            right = by_app.get(ident)
-            if right is None:
-                out.append(f"대장에 없는 PCT {row[1]}")
+            if pct_key(number) not in pct_numbers:
+                out.append(f"대장에 없는 PCT {number}")
         elif kind == "due":
-            right = by_reg.get(ident)
+            right = by_reg.get(reg_key(number))
             if right is None:
-                out.append(f"대장에 없는 연차 대상 {row[1]}")
+                out.append(f"대장에 없는 연차 대상 {number}")
                 continue
             due = digits(value)
             ledger_due = digits(right.get("annuity_due_date"))

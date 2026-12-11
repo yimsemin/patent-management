@@ -9,7 +9,6 @@
 ```text
 .
 ├─ .agents/skills/                 에이전트 공용 업무별 스킬 정본(Codex는 직접, Claude Code는 .claude/skills 복사본으로 발견)
-├─ .github/workflows/              공개 저장소 안전 검사
 ├─ config/local.example.json       회사별 설정 예시
 ├─ docs/                           공개 가능한 특허 기초지식, 특허로 화면 참조, IP 관리 범위, 해외 권리 조회, KIPRIS Plus 인계
 ├─ scripts/project_check.py        로컬 설정·공개 후보 검사
@@ -17,6 +16,7 @@
 ├─ scripts/sync_claude_skills.py   .agents/skills를 .claude/skills로 복사(Git 제외)
 ├─ scripts/document_catalog.py     배포 문서 증분 색인·중복·빠른 검색
 ├─ scripts/ledger_edit.py          현재 대장의 셀을 고쳐 새 대장 XLSX로 저장·검증(openpyxl, 파일명은 next-ledger가 결정)
+├─ scripts/trademark_ledger.py     저장된 국내 상표 출원·등록 조회를 대장의 상표 시트에 대조·반영
 ├─ scripts/audit_documents.py      배포 문서 전수 점검(파일명·식별번호·문서 유형·중복·공보 오배치)과 스냅샷 missing 정리
 ├─ scripts/parse_register.py       등록원부 파싱(연차료 이력·존속기간·청구항·권리 이전·미반영 접수)
 ├─ scripts/procedure_deadlines.py  권리별 우선일·패밀리 ID·다음 절차 기한 계산(입력: _index/priority_procedure.json)
@@ -44,8 +44,8 @@
 | 특허증·상표등록증 | `patentgo-issue-patent-certificate` | 특허로 전자등록증 신청·수신함 다운로드(공인인증서 필요) |
 | 미등록 국내·PCT 출원증 | `patentgo-issue-application-certificate` | 특허로 출원사실증명 발급 |
 | 대장을 구글 시트에 반영 | `sync-ledger-to-gsheet` | 로컬 증빙에서 행을 만들어 변경분만 시트 커넥터로 쓰기 |
-| 미공개 출원원본(공개 전 취하·18개월 전 포함) | 전용 스킬 미제공, `update-patent-ledger` 런북 `미공개 출원원본` | 특허로 이력 조회는 에이전트, 통합뷰어 PDF 저장 한 단계는 사용자(시작 때 미리 안내) |
-| 상표 현황 | `update-patent-ledger` | 권리별 `상표`로 조회(읽기 검증됨, 대장 반영은 미구현) |
+| 미공개 출원원본(공개 전 취하 포함) | `update-patent-ledger` | 특허로 이력 조회 후 사용자가 통합뷰어에서 PDF 저장 |
+| 상표 현황 | `update-patent-ledger` | 권리별 `상표`로 조회하고 구조화 JSON을 [상표 시트에 반영](README.md#저장된-상표-조회-반영) |
 | 해외 권리 조사 | `research-foreign-patents` | 대장 번호별 Google Patents 조회(`scripts/foreign_lookup.py`), 상태는 추정이며 공식 확인 대상. 수단은 [해외 권리 조회](docs/foreign-rights.md) |
 
 특허로에서 얻는 정보와 그 밖의 정보(계약·인력·비용·분석)의 구분은 [IP 관리 범위](docs/ip-management-scope.md)를 따른다. 특허로 화면 주소·열 위치·조작 주의는 [특허로 화면 참조](docs/patentgo-site.md)가 정본이다.

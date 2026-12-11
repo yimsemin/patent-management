@@ -102,7 +102,12 @@ def priority_of(right: dict, data: dict) -> tuple[str, datetime.date | None]:
     info = data.get("apps", {}).get(right.get("application_number") or "", {})
     claim = info.get("claim", "?")
     if claim == "Y":
-        dates = [to_date(date) for _, date in info.get("priority", []) if to_date(date)]
+        dates = []
+        for _, value in info.get("priority", []):
+            date = to_date(value)
+            if date is None:
+                return "미확인", None
+            dates.append(date)
         if dates:
             first = min(dates)
             return first.isoformat(), first
@@ -134,9 +139,12 @@ def next_step(right: dict, data: dict, by_app: dict[str, dict], priority_date: d
         if base:
             candidates.append((add_months(base, 12 * EXAM_YEARS), "심사청구"))
     if country == "PCT" and status == "출원":
-        base = priority_date or to_date(right.get("application_date"))
-        if base:
-            candidates.append((add_months(base, NATIONAL_PHASE_MONTHS), "국내단계 진입"))
+        base = priority_date
+        if info.get("claim") == "N":
+            base = to_date(right.get("application_date"))
+        if base is None:
+            return "국내단계 진입 기한 확인 필요", ""
+        return "국내단계 진입", add_months(base, NATIONAL_PHASE_MONTHS).isoformat()
     if not candidates:
         return "", ""
     day, label = min(candidates)

@@ -51,3 +51,49 @@ class CompareLedgerTest(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 1, result.stdout)
         self.assertIn(f"스냅샷이 없습니다: {self.snapshot}", result.stderr)
+
+    def test_preserves_receiving_office_in_pct_numbers(self):
+        self.snapshot.write_text(json.dumps({"rights": [{
+            "h_number": 1,
+            "country": "PCT",
+            "application_number": "PCT/KR2000/000001",
+            "status": "기한만료",
+        }]}), encoding="utf-8")
+
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "compare_ledger.py")],
+            input="pct,pct-kr2000-000001,진행중\npct,PCT/US2000/000001,진행중\n",
+            env=self.env, capture_output=True, encoding="utf-8",
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.splitlines(), [
+            "대조 2행, 차이 1건",
+            "- 대장에 없는 PCT PCT/US2000/000001",
+        ])
+
+    def test_reports_domestic_status_registration_and_amount_differences(self):
+        self.snapshot.write_text(json.dumps({"rights": [{
+            "h_number": 1,
+            "country": "KR",
+            "application_number": "10-2000-0000001",
+            "registration_number": "10-0000001",
+            "status": "등록",
+            "annuity_due_date": "2027-01-02",
+            "annuity_amount": 120000,
+        }]}), encoding="utf-8")
+
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "compare_ledger.py")],
+            input=("app,10-2000-0000001,거절결정\n"
+                   "reg,10-0000002-00-00\n"
+                   "due,10-0000001-00-00,2027.01.02,130000\n"),
+            env=self.env, capture_output=True, encoding="utf-8",
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.splitlines(), [
+            "대조 3행, 차이 4건",
+            "- 상태 차이 h1 10-2000-0000001: 대장 등록 / 포털 거절결정",
+            "- 대장에 없는 등록 10-0000002-00-00",
+            "- 연차 금액 차이 h1: 대장 120000 / 포털 130000",
+            "- 포털 등록 조회에 없는 대장 등록 h1 10-0000001",
+        ])

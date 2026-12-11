@@ -93,24 +93,31 @@ def latest_files(folder: Path) -> dict[int, tuple[str, Path]]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", help="출력 JSON 경로")
-    parser.add_argument("--h", type=int, nargs="*", help="특정 h번호만 파싱(같은 출력 파일의 기존 결과에 합친다)")
+    parser.add_argument("--h", type=int, nargs="+", help="특정 h번호만 파싱(같은 출력 파일의 기존 결과에 합친다)")
     args = parser.parse_args()
     config = load_config()
     root = configured_path(config["paths"]["deployment_root"]).resolve()
     evidence = configured_path(config["paths"]["evidence_root"]).resolve()
     folder = root / "1. 등록원부"
+    files = latest_files(folder)
+    if args.h:
+        missing = sorted(set(args.h) - files.keys())
+        if missing:
+            numbers = ", ".join(f"h{h}" for h in missing)
+            parser.error(f"등록원부 파일을 찾을 수 없습니다 ({numbers}). 확인 경로는 {folder}입니다.")
+        files = {h: files[h] for h in args.h}
+
     result = {}
-    for h, (ymd, path) in sorted(latest_files(folder).items()):
-        if args.h and h not in args.h:
-            continue
+    for h, (ymd, path) in sorted(files.items()):
         parsed = parse_pdf(path)
         parsed.update({"file": path.name, "issued": f"20{ymd[:2]}-{ymd[2:4]}-{ymd[4:]}"})
         result[str(h)] = parsed
     out = Path(args.out) if args.out else evidence / "전수조사" / datetime.date.today().isoformat() / "등록원부_파싱.json"
     out.parent.mkdir(parents=True, exist_ok=True)
+    saved = result
     if args.h and out.exists():  # 일부 h번호만 다시 읽으면 기존 결과에 합친다
-        result = {**json.loads(out.read_text(encoding="utf-8")), **result}
-    out.write_text(json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8")
+        saved = {**json.loads(out.read_text(encoding="utf-8")), **result}
+    out.write_text(json.dumps(saved, ensure_ascii=False, indent=1), encoding="utf-8")
     flagged = [h for h, v in result.items() if v["fee_rows"] < v["year_tokens"]]
     pending = [h for h, v in result.items() if v["pending_filing"]]
     print(f"파싱 {len(result)}건, 연차 행 누락 의심 {len(flagged)}건 {flagged}, 원부 미반영 접수 {len(pending)}건 {pending}")

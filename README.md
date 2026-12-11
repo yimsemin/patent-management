@@ -14,17 +14,7 @@
 
 특허 현황 갱신, 마감 점검, 공식 문서 확보, 대장·증빙 관리의 지원 범위와 남은 일은 [로드맵 기능표](docs/roadmap.md#기능표)에서 확인할 수 있습니다.
 
-## 할 수 없는 일
-
-- 특허 출원서나 의견서를 작성·제출하거나 관납료를 자동 결제하지 않습니다.
-- 특허의 유효성, 침해 여부, 권리범위에 관한 법률 판단을 제공하지 않습니다.
-- 인증서 비밀번호, 개인키, OTP를 받거나 저장하지 않습니다.
-- CAPTCHA, 인증서 선택창, 일부 통합뷰어·보안창을 우회하지 않습니다.
-- 화면이 바뀐 상태에서 버튼이나 내부 URL을 추측해 계속 진행하지 않습니다.
-- 해외 권리는 Google Patents 번호 조회로 서지·패밀리·법적 이벤트를 모으는 보조 수단만 제공하며 해외 관청별 절차와 법적 상태의 확정은 포함하지 않습니다.
-- 미공개 출원원본은 통합뷰어에서 PDF를 저장하는 한 단계를 사용자가 직접 해야 하며, 나머지(조회·검증·배포)는 에이전트가 처리합니다.
-
-중요한 법률·권리 상태는 변리사 또는 담당 전문가와 최종 확인해야 합니다.
+지원 범위와 사용자에게 맡기는 단계는 [작업 라우터](PROJECT.md#작업-라우터)와 [운영 규칙](AGENTS.md#실행-예산과-사용자-인계)을 참고하세요.
 
 ## 준비할 것
 
@@ -101,11 +91,41 @@ uv run python scripts/project_check.py setup --create-dirs
 
 대장을 구글 시트에 둔다면 `$sync-ledger-to-gsheet`로 변경분만 반영합니다.
 
-마감 점검은 `$check-patent-deadlines`(Claude Code는 `/check-patent-deadlines`)로 요청하며, 특허로 나의 할일의 연차등록·갱신·심사청구 등 마감 대상을 읽기만 합니다.
+마감 점검은 `$check-patent-deadlines`(Claude Code는 `/check-patent-deadlines`)로 요청할 수 있습니다.
 
-신청·제출·수수료가 있는 동작은 최종 버튼을 누르기 전에 에이전트가 대상과 조건을 다시 확인합니다. 요청 문장에 "수수료가 0원이면 신청 클릭까지 해도 돼"를 넣으면 무료 발급은 한 번에 진행됩니다(그 대화에서만 유효). 에이전트 도구가 `신청` 클릭을 거부하면 입력을 채운 상태에서 사용자가 직접 클릭합니다.
+발급 신청 전 확인 사항과 무료 신청을 미리 허용하는 방법은 [운영 규칙](AGENTS.md#실행-예산과-사용자-인계)에 있습니다.
 
-계약·인력·비용처럼 특허로에 없는 정보는 [IP 관리 범위](docs/ip-management-scope.md)를 따릅니다. 특허로 화면 주소와 조작 주의는 [특허로 화면 참조](docs/patentgo-site.md)에 있습니다.
+### 저장된 상표 조회 반영
+
+특허로에서 보존한 국내 상표 출원·심사 및 등록 목록을 아래 JSON 형식으로 정리하면 로그인 없이 반영할 수 있습니다. 예시의 번호는 테스트용입니다.
+
+```json
+{
+  "checked_on": "2099-02-01",
+  "applications": [
+    {
+      "application_number": "40-2099-0000001",
+      "registration_number": "40-0000001-0000",
+      "title": "표본 상표",
+      "classes": "09, 42",
+      "status": "등록",
+      "application_date": "2099-01-01"
+    }
+  ],
+  "registrations": [
+    {"registration_number": "40-0000001-0000", "registration_date": "2099-01-28"}
+  ]
+}
+```
+
+두 목록을 각각 배열로 넣습니다. 출원·심사 행에는 출원번호가, 등록 행에는 등록번호가 필요합니다. 출원·심사 목록에 연결 등록번호가 표시되면 함께 넣습니다. 명칭·지정상품류·상태·날짜는 확인된 값만 입력하며 지정상품류는 쉼표로 구분합니다. 조회일에는 두 목록을 확인한 날짜를 씁니다.
+
+```powershell
+uv run python scripts/trademark_ledger.py "조회.json"
+uv run python scripts/trademark_ledger.py "조회.json" --save
+```
+
+첫 명령은 현재 대장과 대조한 건수를 보여 줍니다. `--save`는 변경이 있을 때 `상표` 시트를 포함하는 새 대장을 저장합니다. 등록번호는 비교와 표기를 위해 뒤의 `-0000`을 생략하며, 연결은 식별번호를 기준으로 합니다. 조회에서 빠진 기존 행과 새 자료에서 비어 있는 기존 값은 보존합니다. 저장한 파일을 확인한 뒤 `uv run python scripts/document_catalog.py use-ledger "새 대장 파일명.xlsx"`으로 현재 대장을 지정할 수 있습니다.
 
 ### 5. 빠른 현황 조회
 
@@ -118,12 +138,21 @@ uv run python scripts/document_catalog.py right h12
 uv run python scripts/document_catalog.py missing
 uv run python scripts/document_catalog.py missing --kind 등록원부 --country KR --status 등록
 uv run python scripts/document_catalog.py find h12
+```
+
+문서 `find`와 `summary`에 과거 대장도 포함하려면 `--include-history`를 추가하세요.
+
+### 로컬 문서 점검
+
+다음 명령으로 새 대장 이름을 확인하거나 문서 점검·등록원부 파싱 결과를 증빙 폴더에 저장할 수 있습니다.
+
+```powershell
 uv run python scripts/document_catalog.py next-ledger --proposed "회사명_특허리스트_20260817_agent.xlsx"
 uv run python scripts/audit_documents.py
 uv run python scripts/parse_register.py
 ```
 
-문서 `find`와 `summary`는 현재 대장이 아닌 루트 XLSX를 기본 제외하며, 과거 대장까지 필요한 경우에만 `--include-history`를 추가합니다. `next-ledger`는 XLSX를 열지 않고 다음 파일명을 출력합니다.
+특정 권리의 원부만 다시 파싱하려면 `--h 12 15`처럼 번호를 지정하세요. 같은 출력 파일에 있는 다른 권리의 파싱 결과는 보존됩니다.
 
 보관, 파일명, 대장 시트와 검증 기준은 [`AGENTS.md`](AGENTS.md)에 있습니다.
 
