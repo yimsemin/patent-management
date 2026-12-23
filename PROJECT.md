@@ -45,6 +45,7 @@
 | 미등록 국내·PCT 출원증 | `patentgo-issue-application-certificate` | 특허로 출원사실증명 발급 |
 | 대장을 구글 시트에 반영 | `sync-ledger-to-gsheet` | 로컬 증빙에서 행을 만들어 변경분만 시트 커넥터로 쓰기 |
 | 미공개 출원원본(공개 전 취하 포함) | `update-patent-ledger` | 특허로 이력 조회 후 사용자가 통합뷰어에서 PDF 저장 |
+| 사건 이력의 서류(출원서·의견서·보정서·통지서) 받기 | (스킬 없음) | [특허로 화면 참조](docs/patentgo-site.md#사건-이력의-서류-받기-출원서의견서보정서통지서) |
 | 상표 현황 | `update-patent-ledger` | 권리별 `상표`로 조회하고 구조화 JSON을 [상표 시트에 반영](README.md#저장된-상표-조회-반영) |
 | 해외 권리 조사 | `research-foreign-patents` | 대장 번호별 Google Patents 조회(`scripts/foreign_lookup.py`), 상태는 추정이며 공식 확인 대상. 수단은 [해외 권리 조회](docs/foreign-rights.md) |
 

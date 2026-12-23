@@ -21,7 +21,7 @@
 | 코드 | 기능 | 제공 상태 | 제공 범위와 제약 |
 | --- | --- | --- | --- |
 | B1 | 등록·공개 공보 확보 | 제공 | [KIPRIS 공보](../.agents/skills/download-kipris-publications/SKILL.md)의 표제·식별번호·해시를 확인해 특허본문으로 배포한다. 문자 추출이 어려우면 첫 쪽을 확인한다. |
-| B2 | 미공개 출원원본 확보 | 제공 | [특허로 사건 이력](../.agents/skills/update-patent-ledger/references/patentgo-runbook.md#미공개-출원원본)에서 공식 출원서를 찾고, 사용자가 통합뷰어에서 저장한 PDF를 검증·배포한다. |
+| B2 | 출원원본·사건 서류 확보 | 제공 | [특허로 사건 이력](../.agents/skills/update-patent-ledger/references/patentgo-runbook.md#미공개-출원원본)에서 공식 출원서를 찾고, 사용자가 통합뷰어에서 저장한 PDF를 검증·배포한다. 의견서·보정서·통지서는 [화면 절차](patentgo-site.md#사건-이력의-서류-받기-출원서의견서보정서통지서)로 받는다. |
 | B3 | 등록원부 사본 발급 | 제공 | [등록원부 발급 절차](../.agents/skills/patentgo-issue-register-copy/SKILL.md)로 사본 신청, 수신함 다운로드, 단건 PDF·다건 ZIP 검증을 진행한다. 자동화는 건별 신청이 기본이다. |
 | B4 | 특허증·상표등록증 전자발급 | 제공 | [전자등록증 발급 절차](../.agents/skills/patentgo-issue-patent-certificate/SKILL.md)로 신청하고 수신 PDF를 검증한다. 내려받을 때 사용자가 인증서를 입력한다. |
 | B5 | 출원사실증명원 발급 | 제공 | [출원사실증명 발급 절차](../.agents/skills/patentgo-issue-application-certificate/SKILL.md)로 미등록 국내 특허·PCT 출원 증명원을 신청하고 PDF를 검증한다. |
