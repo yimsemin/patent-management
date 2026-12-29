@@ -63,6 +63,26 @@ class ParseRegisterTest(unittest.TestCase):
             "amount": 15000, "note": "", "paid": "2080-02-01",
         }])
 
+    def test_selection_on_new_date_carries_over_latest_results(self):
+        write_pdf(self.register / "등록원부_h1_10-0000001_260101.pdf", "등록원부")
+        surveys = self.register.parent / "전수조사"
+        for day, note in (("2000-01-01", "오래된 기록"), ("2000-01-02", "기존 기록")):
+            (surveys / day).mkdir(parents=True)
+            (surveys / day / "등록원부_파싱.json").write_text(
+                json.dumps({"2": {"pending_filing": note}}), encoding="utf-8")
+
+        result = subprocess.run(
+            [sys.executable, str(SCRIPT), "--h", "1"],
+            env={**os.environ, "PATENT_OPS_CONFIG": str(self.config)},
+            capture_output=True, text=True, encoding="utf-8", check=False,
+        )
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        latest = sorted(surveys.glob("*/등록원부_파싱.json"))[-1]
+        saved = json.loads(latest.read_text(encoding="utf-8"))
+        self.assertEqual(set(saved), {"1", "2"})
+        self.assertEqual(saved["2"]["pending_filing"], "기존 기록")
+
     def test_missing_selection_leaves_previous_output_untouched(self):
         write_pdf(self.register / "등록원부_h1_10-0000001_260101.pdf", "등록원부")
         original = self.output.read_bytes()

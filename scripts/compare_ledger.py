@@ -5,6 +5,7 @@
   reg,<등록번호>,             등록 조회
   pct,<국제출원번호>,<상태>    PCT 조회
   due,<등록번호>,<마감기한 YYYY.MM.DD>,<금액>   연차등록대상
+금액에는 천 단위 쉼표를 써도 된다. 형식이 틀리거나 해석하지 못한 상태는 차이로 보고한다.
 국내 식별번호는 숫자를 비교하고 등록번호의 `-00-00` 접미는 무시한다.
 PCT 국제출원번호는 수리관청 코드를 포함하며 대소문자와 구분자는 무시한다.
 스냅샷은 설정의 `paths.evidence_root/_index/ledger_snapshot.json`에서 읽는다.
@@ -57,11 +58,14 @@ def main() -> int:
     by_reg = {reg_key(r.get("registration_number")): r for r in rights if r.get("registration_number")}
     pct_numbers = {pct_key(r["application_number"]) for r in rights
                    if r["country"] == "PCT" and r.get("application_number")}
-    rows = [line.strip().split(",") for line in sys.stdin if line.strip()]
+    rows = [[cell.strip() for cell in line.split(",", 3)] for line in sys.stdin if line.strip()]
     seen_app: set[str] = set()
     seen_reg: set[str] = set()
     out: list[str] = []
     for row in rows:
+        if len(row) < 2 or not row[1] or row[0] not in ("app", "reg", "pct", "due"):
+            out.append(f"입력 형식 오류로 대조하지 않음: {','.join(row)}")
+            continue
         kind, number = row[:2]
         value = row[2] if len(row) > 2 else ""
         if kind == "app":
@@ -70,7 +74,9 @@ def main() -> int:
             right = by_app.get(ident)
             if right is None:
                 out.append(f"대장에 없는 출원 {number} ({value})")
-            elif portal_status(value) and right["status"] != portal_status(value) \
+            elif portal_status(value) is None:
+                out.append(f"해석하지 못한 상태 h{right['h_number']} {number}: 대장 {right['status']} / 포털 {value or '(빈 값)'}")
+            elif right["status"] != portal_status(value) \
                     and not (portal_status(value) == "등록" and right["status"] == "소멸"):
                 out.append(f"상태 차이 h{right['h_number']} {number}: 대장 {right['status']} / 포털 {value}")
         elif kind == "reg":

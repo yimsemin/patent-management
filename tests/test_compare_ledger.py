@@ -97,3 +97,30 @@ class CompareLedgerTest(unittest.TestCase):
             "- 연차 금액 차이 h1: 대장 120000 / 포털 130000",
             "- 포털 등록 조회에 없는 대장 등록 h1 10-0000001",
         ])
+
+    def test_reports_rows_it_cannot_compare_and_accepts_grouped_amounts(self):
+        self.snapshot.write_text(json.dumps({"rights": [{
+            "h_number": 1,
+            "country": "KR",
+            "application_number": "10-2000-0000001",
+            "registration_number": "10-0000001",
+            "status": "등록",
+            "annuity_due_date": "2027-01-02",
+            "annuity_amount": 1200000,
+        }]}), encoding="utf-8")
+
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "compare_ledger.py")],
+            input=("due,10-0000001-00-00,2027.01.02,1,200,000\n"
+                   "app,10-2000-0000001,포기\n"
+                   "reg\n"
+                   "unknown,10-0000001\n"),
+            env=self.env, capture_output=True, encoding="utf-8",
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.splitlines(), [
+            "대조 4행, 차이 3건",
+            "- 해석하지 못한 상태 h1 10-2000-0000001: 대장 등록 / 포털 포기",
+            "- 입력 형식 오류로 대조하지 않음: reg",
+            "- 입력 형식 오류로 대조하지 않음: unknown,10-0000001",
+        ])

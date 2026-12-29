@@ -29,7 +29,7 @@
 ├─ AGENTS.md                       공통 보안·보관·실행 규칙
 ├─ PROJECT.md                      설계와 작업 라우터
 ├─ CLAUDE.md                       Claude Code 진입점(AGENTS.md를 가져옴)
-└─ README.md                       비개발자용 사용 안내
+└─ README.md                       첫 방문자용 소개와 시작 안내
 ```
 
 ## 작업 라우터
@@ -46,7 +46,7 @@
 | 대장을 구글 시트에 반영 | `sync-ledger-to-gsheet` | 로컬 증빙에서 행을 만들어 변경분만 시트 커넥터로 쓰기 |
 | 미공개 출원원본(공개 전 취하 포함) | `update-patent-ledger` | 특허로 이력 조회 후 사용자가 통합뷰어에서 PDF 저장 |
 | 사건 이력의 서류(출원서·의견서·보정서·통지서) 받기 | (스킬 없음) | [특허로 화면 참조](docs/patentgo-site.md#사건-이력의-서류-받기-출원서의견서보정서통지서) |
-| 상표 현황 | `update-patent-ledger` | 권리별 `상표`로 조회하고 구조화 JSON을 [상표 시트에 반영](README.md#저장된-상표-조회-반영) |
+| 상표 현황 | `update-patent-ledger` | 권리별 `상표`로 조회하고 구조화 JSON을 [상표 시트에 반영](docs/commands.md#저장된-상표-조회-반영) |
 | 해외 권리 조사 | `research-foreign-patents` | 대장 번호별 Google Patents 조회(`scripts/foreign_lookup.py`), 상태는 추정이며 공식 확인 대상. 수단은 [해외 권리 조회](docs/foreign-rights.md) |
 
 특허로에서 얻는 정보와 그 밖의 정보(계약·인력·비용·분석)의 구분은 [IP 관리 범위](docs/ip-management-scope.md)를 따른다. 특허로 화면 주소·열 위치·조작 주의는 [특허로 화면 참조](docs/patentgo-site.md)가 정본이다.
@@ -62,7 +62,7 @@
 - `local/evidence/`: 공식 원본과 검증 기록
 - `docs/`: 공개 가능한 일반 지식과 기준일이 명시된 참고자료. 특허로 화면 참조·IP 관리 범위·해외 조회 포함, 회사 사건 식별번호는 넣지 않음
 - 제공 범위와 남은 일은 [로드맵](docs/roadmap.md), 재현 방법과 확인 결과는 [검증표](docs/verification.md)
-- 명령 사용 예시는 [README](README.md)
+- 명령 사용법은 [docs/commands.md](docs/commands.md)
 
 ## 범위 밖
 

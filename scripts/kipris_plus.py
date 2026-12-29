@@ -85,9 +85,10 @@ def call(config: dict, operation: str, params: dict[str, str], refresh: bool = F
     except urllib.error.URLError as error:
         raise SystemExit(f"호출 실패({type(error).__name__}): 재시도 전에 원인을 확인하세요. 카운터는 이미 증가했습니다.")
     result_code = re.search(r"<successYN>(\w+)</successYN>|<resultCode>(\w+)</resultCode>", body)
-    cached.write_text(body, encoding="utf-8")
     if result_code and (result_code.group(1) == "N" or (result_code.group(2) not in (None, "00"))):
+        cached = cached.with_suffix(".error.xml")  # 오류 응답은 다음 조회에서 재사용하지 않는다
         print(f"경고: 오류 응답으로 보입니다 → {cached}", file=sys.stderr)
+    cached.write_text(body, encoding="utf-8")
     return body, True
 
 

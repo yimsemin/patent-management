@@ -28,7 +28,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from document_catalog import configured_path, load_config, load_ledger_snapshot  # noqa: E402
 
 DATA_NAME = "priority_procedure.json"
-EXAM_YEARS = 3  # 심사청구 기한: 출원일부터 3년
+EXAM_YEARS = 3  # 심사청구 기한: 출원일(분할출원은 원출원일)부터 3년
+DIVISIONAL_EXAM_DAYS = 30  # 분할출원은 위 기한이 지나도 분할출원일부터 30일까지 청구할 수 있다(특허법 제59조 제3항)
 NATIONAL_PHASE_MONTHS = 30  # PCT 국내단계 진입: 우선일(없으면 국제출원일)부터 30개월
 
 
@@ -116,6 +117,21 @@ def priority_of(right: dict, data: dict) -> tuple[str, datetime.date | None]:
     return "미확인", None
 
 
+def exam_deadline(right: dict, data: dict, by_app: dict[str, dict]) -> datetime.date | None:
+    """심사청구 기한. 원출원일을 확인할 수 없는 분할출원은 None."""
+    apps = data.get("apps", {})
+    filed = to_date(right.get("application_date"))
+    number, seen = right.get("application_number") or "", set()
+    while apps.get(number, {}).get("parent") and number not in seen:
+        seen.add(number)
+        number = apps[number]["parent"]
+    base = to_date(by_app.get(number, {}).get("application_date")) if seen else filed
+    if base is None or filed is None:
+        return None
+    deadline = add_months(base, 12 * EXAM_YEARS)
+    return max(deadline, filed + datetime.timedelta(days=DIVISIONAL_EXAM_DAYS)) if seen else deadline
+
+
 def next_step(right: dict, data: dict, by_app: dict[str, dict], priority_date: datetime.date | None,
               today: datetime.date, fee_filed: bool = False) -> tuple[str, str]:
     app = right.get("application_number") or ""
@@ -134,10 +150,10 @@ def next_step(right: dict, data: dict, by_app: dict[str, dict], priority_date: d
         if decision.get("kind") == "거절결정" and deadline >= today:
             candidates.append((deadline, "거절결정 불복심판 청구"))
     if country == "KR" and status == "출원" and info.get("no_exam"):
-        base_right = by_app.get(info.get("parent", ""), right)
-        base = to_date(base_right.get("application_date"))
-        if base:
-            candidates.append((add_months(base, 12 * EXAM_YEARS), "심사청구"))
+        deadline = exam_deadline(right, data, by_app)
+        if deadline is None:
+            return "심사청구 기한 확인 필요", ""
+        candidates.append((deadline, "심사청구"))
     if country == "PCT" and status == "출원":
         base = priority_date
         if info.get("claim") == "N":

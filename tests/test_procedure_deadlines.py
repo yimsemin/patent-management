@@ -28,3 +28,23 @@ class ProcedureDeadlinesTest(unittest.TestCase):
                 self.assertEqual(result["priority"], priority)
                 self.assertEqual(result["step"], "국내단계 진입" if deadline else "국내단계 진입 기한 확인 필요")
                 self.assertEqual(result["step_date"], deadline)
+
+    def test_divisional_examination_deadline_uses_the_original_filing_date(self):
+        def right(h, number, filed):
+            return {"h_number": h, "country": "KR", "status": "출원",
+                    "application_number": number, "application_date": filed}
+
+        original = right(1, "original", "2024-01-10")
+        first = right(2, "first", "2025-01-10")
+        cases = (
+            ("원출원일부터 3년", [original, first], "original", "2026-01-10", "2027-01-10"),
+            ("분할의 분할", [original, first], "first", "2026-01-10", "2027-01-10"),
+            ("3년 경과 뒤 분할", [original, first], "original", "2027-03-01", "2027-03-31"),
+            ("원출원 미확인", [], "original", "2026-01-10", ""),
+        )
+        for name, others, parent, filed, expected in cases:
+            with self.subTest(name):
+                apps = {"first": {"parent": "original"}, "target": {"parent": parent, "no_exam": True}}
+                result = compute([*others, right(3, "target", filed)], {"apps": apps})[3]
+                self.assertEqual(result["step"], "심사청구" if expected else "심사청구 기한 확인 필요")
+                self.assertEqual(result["step_date"], expected)
