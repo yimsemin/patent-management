@@ -36,7 +36,7 @@ uv run python scripts/audit_documents.py
 uv run python scripts/parse_register.py
 ```
 
-특정 권리의 원부만 다시 파싱하려면 `--h 12 15`처럼 번호를 지정하세요. 다른 권리의 값은 가장 최근 파싱 결과에서 이어받습니다.
+`audit_documents.py`는 확보된 문서를 스냅샷의 `missing_documents`에서 빼서 저장합니다. 특정 권리의 원부만 다시 파싱하려면 `--h 12 15`처럼 번호를 지정하세요. 다른 권리의 값은 가장 최근 파싱 결과에서 이어받습니다.
 
 ## 저장된 상표 조회 반영
 
@@ -76,4 +76,4 @@ uv run python scripts/trademark_ledger.py "조회.json" --save
 uv run python scripts/project_check.py public
 ```
 
-`local/`의 Git 추적 여부, 설정에 등록한 회사명·식별어, 개인 절대경로, PDF·Office·ZIP·인증서 파일, 스킬 구조와 링크를 검사합니다. 이미 Git에 추가한 파일은 `.gitignore`만으로 빠지지 않으므로 추적에서도 제거해야 합니다.
+`local/`의 Git 추적 여부, 설정에 등록한 회사명·식별어, 로컬 대장의 출원·등록번호, 접수·발송번호 형식, 개인 절대경로, PDF·Office·ZIP·인증서 파일, 스킬 구조와 링크를 검사합니다. 작업 폴더의 파일만 보므로 지난 커밋의 내용은 걸러지지 않습니다. 이미 Git에 추가한 파일은 `.gitignore`만으로 빠지지 않으므로 추적에서도 제거해야 합니다.

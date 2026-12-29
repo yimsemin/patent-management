@@ -29,6 +29,13 @@ class ProcedureDeadlinesTest(unittest.TestCase):
                 self.assertEqual(result["step"], "국내단계 진입" if deadline else "국내단계 진입 기한 확인 필요")
                 self.assertEqual(result["step_date"], deadline)
 
+    def test_past_refusal_deadline_stays_until_the_ledger_is_updated(self):
+        data = {"apps": {"a": {"decision": {"kind": "거절결정", "deadline": "2000-01-03"}}}}
+        for status, expected in (("출원", "2000-01-03"), ("거절", "")):
+            with self.subTest(status):
+                right = {"h_number": 1, "country": "KR", "status": status, "application_number": "a"}
+                self.assertEqual(compute([right], data)[1]["step_date"], expected)
+
     def test_divisional_examination_deadline_uses_the_original_filing_date(self):
         def right(h, number, filed):
             return {"h_number": h, "country": "KR", "status": "출원",

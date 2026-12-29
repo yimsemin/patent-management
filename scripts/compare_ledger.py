@@ -97,7 +97,9 @@ def main() -> int:
             amount = digits(row[3]) if len(row) > 3 else ""
             if ledger_due != due:
                 out.append(f"연차 기한 차이 h{right['h_number']}: 대장 {right.get('annuity_due_date')} / 포털 마감 {value}")
-            if amount and digits(str(right.get("annuity_amount"))) != amount:
+            if not amount:
+                out.append(f"연차 금액이 없어 대조하지 않음 h{right['h_number']}")
+            elif digits(str(right.get("annuity_amount"))) != amount:
                 out.append(f"연차 금액 차이 h{right['h_number']}: 대장 {right.get('annuity_amount')} / 포털 {row[3]}")
     domestic = [r for r in rights if r["country"] == "KR" and r.get("application_number")]
     if seen_app:

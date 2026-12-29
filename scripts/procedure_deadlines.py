@@ -147,7 +147,8 @@ def next_step(right: dict, data: dict, by_app: dict[str, dict], priority_date: d
     if country == "KR" and deadline:
         if decision.get("kind") == "등록결정" and status == "출원":
             candidates.append((deadline, "설정등록료 납부"))
-        if decision.get("kind") == "거절결정" and deadline >= today:
+        # 기한이 지나도 대장이 아직 `출원`이면 처리 결과를 확인해야 하므로 남긴다
+        if decision.get("kind") == "거절결정" and (deadline >= today or status == "출원"):
             candidates.append((deadline, "거절결정 불복심판 청구"))
     if country == "KR" and status == "출원" and info.get("no_exam"):
         deadline = exam_deadline(right, data, by_app)

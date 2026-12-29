@@ -113,14 +113,16 @@ class CompareLedgerTest(unittest.TestCase):
             [sys.executable, str(ROOT / "scripts" / "compare_ledger.py")],
             input=("due,10-0000001-00-00,2027.01.02,1,200,000\n"
                    "app,10-2000-0000001,포기\n"
+                   "due,10-0000001,2027.01.02\n"
                    "reg\n"
                    "unknown,10-0000001\n"),
             env=self.env, capture_output=True, encoding="utf-8",
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout.splitlines(), [
-            "대조 4행, 차이 3건",
+            "대조 5행, 차이 4건",
             "- 해석하지 못한 상태 h1 10-2000-0000001: 대장 등록 / 포털 포기",
+            "- 연차 금액이 없어 대조하지 않음 h1",
             "- 입력 형식 오류로 대조하지 않음: reg",
             "- 입력 형식 오류로 대조하지 않음: unknown,10-0000001",
         ])

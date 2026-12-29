@@ -30,7 +30,7 @@ KEY_ENV = "KIPRIS_PLUS_API_KEY"
 # 무료 한도(월 1,000회)의 80%. 한도 초과 시 차단인지 과금인지 미확인이라 보수적으로 둔다.
 MONTHLY_BUDGET = 800
 # 경로 철자 'Sevice'는 KIPRIS 원문 그대로다. 공식 명세로 재확인하지 못한 값(docs/KIPRIS_Plus_개발_인계.md).
-BASE_URL = "http://plus.kipris.or.kr/openapi/rest/patUtiModInfoSearchSevice/"
+BASE_URL = "https://plus.kipris.or.kr/openapi/rest/patUtiModInfoSearchSevice/"
 TIMEOUT_SECONDS = 30
 
 
