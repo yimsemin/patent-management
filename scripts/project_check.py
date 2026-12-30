@@ -187,6 +187,35 @@ def forbidden_terms() -> list[str]:
     return sorted({x for x in result if x}, key=lambda x: (-len(x), x))
 
 
+# 접수번호(1-1-…)·발송번호(9-5-…)와 특허로 저장 파일명(MP_숫자). 일련번호가 0000000인 예시는 제외한다.
+DOCUMENT_NUMBER = re.compile(r"(?<![\d-])[1-9]-[1-9]-20\d\d-(?!0{7})\d{7}-\d\d(?![\d-])|MP_\d{12,}")
+
+
+def ledger_numbers() -> list[str]:
+    """로컬 대장 스냅샷의 출원·등록번호. 설정이나 스냅샷이 없으면 빈 목록이다."""
+    try:
+        data = load_json(config_path())
+        evidence = resolve_path(data.get("paths", {}).get("evidence_root"))
+        rights = load_json(evidence / "_index" / "ledger_snapshot.json")["rights"] if evidence else []
+    except (ValueError, KeyError):
+        return []
+    result: set[str] = set()
+    for right in rights:
+        for key in ("application_number", "registration_number"):
+            number = re.sub(r"-00-00$", "", str(right.get(key) or "").strip())
+            compact = re.sub(r"\D", "", number)
+            if len(compact) >= 7:
+                result.add(number)
+                if len(compact) >= 9:
+                    result.add(compact)
+    return sorted(result)
+
+
+def contains_number(text: str, number: str) -> bool:
+    """더 긴 숫자의 일부는 같은 번호로 보지 않는다."""
+    return re.search(rf"(?<!\d){re.escape(number)}(?!\d)", text) is not None
+
+
 def validate_skill(folder: Path) -> list[str]:
     result: list[str] = []
     rel = folder.relative_to(ROOT)
@@ -271,11 +300,14 @@ def public_audit() -> int:
         "-----BEGIN RSA " + "PRIVATE KEY-----",
     )
     terms = forbidden_terms()
+    numbers = ledger_numbers()
     for path in public_files():
         rel = path.relative_to(ROOT).as_posix()
         for term in terms:
             if term in rel:
                 findings.append(f"금지 문자열 {term!r}이 경로에 있음: {rel}")
+        if DOCUMENT_NUMBER.search(rel) or any(contains_number(rel, number) for number in numbers):
+            findings.append(f"사건 번호가 경로에 있음: {rel}")
         if path.suffix.lower() in RISKY:
             findings.append(f"공개 금지 가능 형식: {rel}")
         content = read_text(path)
@@ -287,9 +319,14 @@ def public_audit() -> int:
             findings.append(f"개인키 블록: {rel}")
         if credential_assignment.search(content):
             findings.append(f"비밀정보로 보이는 할당: {rel}")
+        if DOCUMENT_NUMBER.search(content):
+            findings.append(f"접수·발송번호로 보이는 값: {rel}")
         for term in terms:
             if term in content:
                 findings.append(f"금지 문자열 {term!r}: {rel}")
+        for number in numbers:
+            if contains_number(content, number):
+                findings.append(f"대장의 사건 번호 {number!r}: {rel}")
     skill_root = ROOT / ".agents" / "skills"
     if skill_root.exists():
         for folder in sorted(path for path in skill_root.iterdir() if path.is_dir()):

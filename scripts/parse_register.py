@@ -93,7 +93,7 @@ def latest_files(folder: Path) -> dict[int, tuple[str, Path]]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", help="출력 JSON 경로")
-    parser.add_argument("--h", type=int, nargs="+", help="특정 h번호만 파싱(같은 출력 파일의 기존 결과에 합친다)")
+    parser.add_argument("--h", type=int, nargs="+", help="특정 h번호만 파싱(출력 파일 또는 가장 최근 파싱 결과에 합친다)")
     args = parser.parse_args()
     config = load_config()
     root = configured_path(config["paths"]["deployment_root"]).resolve()
@@ -115,8 +115,11 @@ def main() -> int:
     out = Path(args.out) if args.out else evidence / "전수조사" / datetime.date.today().isoformat() / "등록원부_파싱.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     saved = result
-    if args.h and out.exists():  # 일부 h번호만 다시 읽으면 기존 결과에 합친다
-        saved = {**json.loads(out.read_text(encoding="utf-8")), **result}
+    if args.h:  # 일부만 담긴 새 날짜 파일이 최신본으로 쓰이지 않도록 기존 결과에 합친다
+        earlier = [] if args.out else sorted((evidence / "전수조사").glob(f"*/{out.name}"))
+        base = out if out.exists() else (earlier[-1] if earlier else None)
+        if base:
+            saved = {**json.loads(base.read_text(encoding="utf-8")), **result}
     out.write_text(json.dumps(saved, ensure_ascii=False, indent=1), encoding="utf-8")
     flagged = [h for h, v in result.items() if v["fee_rows"] < v["year_tokens"]]
     pending = [h for h, v in result.items() if v["pending_filing"]]

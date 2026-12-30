@@ -33,6 +33,15 @@ class KiprisPlusTest(unittest.TestCase):
 
         self.assertEqual(kipris_plus.load_counter(self.folder)["calls"], 2)
 
+    def test_error_response_is_not_reused(self):
+        error = b"<resultCode>30</resultCode>"
+        with patch.dict(kipris_plus.os.environ, {kipris_plus.KEY_ENV: "test-key"}):
+            with patch.object(kipris_plus.urllib.request, "urlopen") as urlopen:
+                response = urlopen.return_value.__enter__.return_value
+                response.read.side_effect = [error, b"<ok/>"]
+                self.assertEqual(kipris_plus.call(self.config, "op", {"word": "a"}), (error.decode(), True))
+                self.assertEqual(kipris_plus.call(self.config, "op", {"word": "a"}), ("<ok/>", True))
+
     def test_uncached_request_stops_at_monthly_budget(self):
         counter = {"month": kipris_plus.month_key(), "calls": kipris_plus.MONTHLY_BUDGET}
         kipris_plus.save_counter(self.folder, counter)

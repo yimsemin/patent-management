@@ -64,8 +64,11 @@ def reconcile_missing(snapshot: dict, files: list[dict]) -> dict[str, list[str]]
         remaining = []
         for kind in missing:
             doctypes = have.get(h, {}).get(kind, set())
-            needs_gazette = kind == "특허본문" and right.get("status") in ("등록", "소멸")
-            if doctypes and (not needs_gazette or "등록공보" in doctypes):
+            if kind == "특허본문" and (right.get("status") in ("등록", "소멸") or right.get("registration_number")):
+                doctypes &= {"등록공보"}
+            elif kind == "특허본문" and right.get("country", "KR") == "KR":
+                doctypes &= {"공개공보", "출원서"}  # 통지서·명세서만으로는 확보가 아니다
+            if doctypes:
                 resolved.setdefault(str(h), []).append(kind)
             else:
                 remaining.append(kind)
