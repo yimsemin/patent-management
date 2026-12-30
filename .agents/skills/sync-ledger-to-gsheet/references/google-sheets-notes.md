@@ -27,4 +27,4 @@
 ## 반영 때 확인할 것
 - 행을 추가하면 같은 행의 수식 열을 `copyPaste`(`PASTE_FORMULA`)로 채운다. 연차료 납부이력 I열과 기한 일정 E·G~I열을 빠뜨리기 쉽다. 쓴 뒤 수식 열 값을 읽어 빈 칸이 없는지 본다.
 - `확인 필요` 탭 열은 구분·우선순위·번호(h)·출원국·식별번호·확인 사항·권장 조치·근거다. 행 추가는 `append_values`, 해결된 항목은 `deleteDimension`으로 행을 지운다.
-- 설정에 시트 ID가 없으면 Drive 커넥터 `search_files`(제목 `지식재산권`, 스프레드시트 형식)로 찾아 사용자 확인을 받고 `gsheet.spreadsheet_id`에 저장한다.
+- 설정에 시트 ID가 없으면 Drive 커넥터 `search_files`(사용자가 알려 준 제목, 스프레드시트 형식)로 찾아 사용자 확인을 받고 `gsheet.spreadsheet_id`에 저장한다.

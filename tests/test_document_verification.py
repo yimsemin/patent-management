@@ -122,6 +122,40 @@ class DocumentVerificationTests(unittest.TestCase):
             [["등록원부", "특허본문"], ["특허본문"], []],
         )
 
+    def test_audit_reports_duplicates_and_publications_outside_their_folder(self):
+        evidence = self.root / "evidence"
+        (evidence / "_index").mkdir(parents=True)
+        (evidence / "_index" / "ledger_snapshot.json").write_text('{"rights": []}', encoding="utf-8")
+        publication = self.root / "2. 특허본문"
+        other = self.root / "6. 출원·심사·권리변경"
+        publication.mkdir()
+        other.mkdir()
+        write_pdf(publication / "특허본문_h1_10-0000001.pdf", "(12) 등록특허공보 10-0000001")
+        (publication / "특허본문_h2_10-0000001.pdf").write_bytes(
+            (publication / "특허본문_h1_10-0000001.pdf").read_bytes())
+        (publication / "misnamed.pdf").write_bytes(b"not checked further")
+        write_pdf(other / "misplaced.pdf", "(12) 공개특허공보(A)")
+        write_pdf(other / "notice.pdf", "인용발명: 공개특허공보 제10-2099-0000001호")
+        config = self.root / "config.json"
+        config.write_text(json.dumps({
+            "configured": True,
+            "paths": {"deployment_root": str(self.root), "evidence_root": str(evidence)},
+        }), encoding="utf-8")
+        report = self.root / "audit.json"
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "scripts/audit_documents.py"), "--out", str(report)],
+            env={**os.environ, "PATENT_OPS_CONFIG": str(config)},
+            capture_output=True, text=True, encoding="utf-8", check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        findings = json.loads(report.read_text(encoding="utf-8"))
+        self.assertEqual(findings["dups"], [[
+            "2. 특허본문/특허본문_h1_10-0000001.pdf", "2. 특허본문/특허본문_h2_10-0000001.pdf"]])
+        self.assertEqual(
+            [entry["name"] for entry in findings["files"] if "파일명 규칙 불일치" in entry["issues"]],
+            ["misnamed.pdf"])
+        self.assertEqual(findings["misplaced_publications"], ["6. 출원·심사·권리변경/misplaced.pdf"])
+
     def test_ledger_update_checks_guard_and_preserves_source(self):
         source = self.root / "ledger.xlsx"
         workbook = Workbook()
