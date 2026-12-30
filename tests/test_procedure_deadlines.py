@@ -55,3 +55,26 @@ class ProcedureDeadlinesTest(unittest.TestCase):
                 result = compute([*others, right(3, "target", filed)], {"apps": apps})[3]
                 self.assertEqual(result["step"], "심사청구" if expected else "심사청구 기한 확인 필요")
                 self.assertEqual(result["step_date"], expected)
+
+    def test_priority_parent_and_manual_links_form_one_family(self):
+        def right(h, number, filed):
+            return {"h_number": h, "application_number": number, "application_date": filed}
+
+        rights = [right(1, "later", "2025-02-01"), right(2, "earliest", "2024-01-01"),
+                  right(3, "divisional", "2025-03-01"), right(4, "foreign", "2025-04-01"),
+                  right(5, "unrelated", "2023-01-01")]
+        data = {"apps": {"later": {"claim": "Y", "priority": [["earliest", "2024-01-01"]]},
+                         "divisional": {"parent": "later"}},
+                "links": [[4, 3, "same title"]]}
+        result = compute(rights, data)
+        self.assertEqual([result[h]["family"] for h in range(1, 6)], ["F2", "F2", "F2", "F2", "F5"])
+
+    def test_annuity_and_registration_fee_steps(self):
+        annuity = {"h_number": 1, "country": "KR", "status": "등록", "annuity_due_date": "2027-01-02"}
+        granted = {"h_number": 2, "country": "KR", "status": "출원", "application_number": "a"}
+        data = {"apps": {"a": {"decision": {"kind": "등록결정", "deadline": "2027-02-01"}}}}
+        result = compute([annuity, granted], data)
+        self.assertEqual((result[1]["step"], result[1]["step_date"]), ("연차료 납부", "2027-01-04"))
+        self.assertEqual((result[2]["step"], result[2]["step_date"]), ("설정등록료 납부", "2027-02-01"))
+        self.assertEqual(compute([annuity], data, fee_filed={1})[1]["step"], "연차 납부서 접수(반영 확인)")
+
