@@ -27,6 +27,8 @@ warnings.filterwarnings("ignore")
 
 FOLDERS = {"1. 등록원부": "등록원부", "2. 특허본문": "특허본문", "3. 등록증": "특허증", "4. 출원증": "출원증"}
 NAME_RE = re.compile(r"^(등록원부|특허본문|특허증|출원증)_h(\d+)_(.+?)(?:_(\d{6}))?(?:_codex|_agent)?\.pdf$")
+# 공보 첫 쪽의 서지항목 (12). 거절결정서·의견서가 인용한 "공개특허공보"와 구분한다.
+PUBLICATION_HEAD_RE = re.compile(r"\(12\)\s*(?:공개|등록)(?:특허|실용신안)(?:공보|公報)")
 
 
 def norm(value) -> str:
@@ -155,7 +157,7 @@ def main() -> int:
                 text = pypdf.PdfReader(str(path)).pages[0].extract_text() or ""
             except Exception:
                 continue
-            if "공개특허공보" in text[:1500] or "등록특허공보" in text[:1500]:
+            if PUBLICATION_HEAD_RE.search(text[:1500]):
                 misplaced.append(f"{folder.name}/{path.name}")
 
     have = collections.defaultdict(set)
